@@ -212,8 +212,8 @@
       $('totPz').textContent = pz(n); $('totEur').textContent = (n * PREZZO) + ' €';
       const pronto = n > 0 && nome.length > 1;
       $('invia').setAttribute('aria-disabled', pronto ? 'false' : 'true');
-      const elenco = GUSTI.filter(g => q[g.id]).map(g => q[g.id] + ' ' + g.nome).join(', ');
-      const msg = `Ciao ${P.saluto}! 🎄 Sono ${nome}, vorrei prenotare dei panettoni del Post Cresima: ${elenco} (${pz(n)}, ${n * PREZZO} €). Grazie!`;
+      const elenco = GUSTI.filter(g => q[g.id]).map(g => '• ' + q[g.id] + ' ' + g.nome).join('\n');
+      const msg = `Ciao ${P.saluto},\nsono ${nome}, vorrei prenotare dei panettoni del Post Cresima:\n\n${elenco}\n\nTot. ${pz(n)} = ${n * PREZZO} €.\nGrazie !! 🎁`;
       $('invia').href = 'https://wa.me/' + P.tel + '?text=' + encodeURIComponent(msg);
     };
     $('nome').addEventListener('input', render);
