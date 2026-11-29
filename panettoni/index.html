@@ -135,6 +135,20 @@
   .ok{color:var(--verde);font-size:.8rem;font-weight:700}
   .no{color:var(--grigio);font-size:.8rem}
 
+  .vai-gestisci{display:block;text-align:center;margin-top:12px;font-size:.88rem;font-weight:700;color:var(--bordeaux);text-decoration:none}
+  .rep-big{display:flex;gap:8px;margin-bottom:12px}
+  .rep-big div{flex:1;background:var(--crema);border-radius:14px;padding:10px 12px;text-align:center}
+  .rep-big small{display:block;color:var(--grigio);font-size:.75rem;font-weight:700}
+  .rep-big b{font-size:1.45rem;font-weight:800;color:var(--bordeaux)}
+  .rep-big div:nth-child(2) b{color:var(--rosso)}
+  .rep-big div:nth-child(3) b{color:var(--oro)}
+  table.rep{font-size:.9rem}
+  table.rep th{font-size:.72rem;color:var(--grigio);font-weight:700;text-align:right;padding:0 0 6px;text-transform:uppercase;letter-spacing:.3px}
+  table.rep th:first-child,table.rep td:first-child{text-align:left}
+  table.rep td{text-align:right;font-weight:700}
+  table.rep td.pr{color:var(--verde)} table.rep td.di{color:var(--rosso)} table.rep td.cu{color:var(--bordeaux);font-weight:800}
+  table.rep td.zero{color:#cbbfc1;font-weight:400}
+  table.rep tr.oggi td:first-child::after{content:" · oggi";color:var(--oro);font-size:.75rem}
   .vend{padding:12px 0;border-top:1px solid var(--linea);display:flex;justify-content:space-between;gap:10px;align-items:center}
   .vend:first-child{border-top:0}
   .vend .d{font-size:.75rem;color:var(--grigio)}
@@ -238,6 +252,7 @@
       <div class="tot"><span id="totPz">0 panettoni</span><b id="totEur">€ 0</b></div>
       <button class="btn" id="vendiBtn" disabled>Registra vendita</button>
       <p id="chiuso" class="vuoto hidden" style="margin-top:10px;text-align:center">Le vendite sono chiuse.</p>
+      <a href="#gestisci" class="vai-gestisci">Gestisci le tue prenotazioni ↓</a>
     </section>
 
     <!-- SCORTE -->
@@ -252,10 +267,22 @@
       <table><tbody id="classifica"></tbody></table>
     </section>
 
-    <!-- MIE VENDITE -->
-    <section class="card">
-      <h2 id="mieTit">Le mie vendite</h2>
-      <div id="mie"><p class="vuoto">Scegli il tuo nome in alto per vedere le tue vendite.</p></div>
+    <!-- REPORT -->
+    <section class="card" id="reportCard">
+      <h2>Report giornaliero</h2>
+      <div class="rep-big">
+        <div><small>Prenotati</small><b id="repTot">0</b></div>
+        <div><small>Disdetti</small><b id="repDis">0</b></div>
+        <div><small>Rimasti</small><b id="repRim">0</b></div>
+      </div>
+      <table class="rep"><thead><tr><th>Giorno</th><th>Prenotati</th><th>Disdetti</th><th>Totale</th></tr></thead><tbody id="repBody"></tbody></table>
+    </section>
+
+    <!-- GESTISCI PRENOTAZIONI -->
+    <section class="card" id="gestisci">
+      <h2 id="mieTit">Gestisci le tue prenotazioni</h2>
+      <p class="vuoto" style="margin:-6px 0 8px;font-size:.82rem">Se qualcuno disdice, tocca <b>Elimina</b>: il panettone torna disponibile.</p>
+      <div id="mie"><p class="vuoto">Scegli il tuo nome in alto per vedere le tue prenotazioni.</p></div>
     </section>
 
     <button class="refresh" id="refresh">Aggiorna</button>
@@ -311,8 +338,9 @@ const demoState = (() => {
     {id:'a3',data:'2026-11-28T12:40:00',padrino:'Italo e Sara',quantita:[1,2,2,2],note:'Anna Ferri'},
     {id:'a4',data:'2026-11-28T17:10:00',padrino:'Simone e Chiara',quantita:[2,0,1,1],note:'Nonna Pina'},
     {id:'a5',data:'2026-11-28T20:30:00',padrino:'Alfonso e Laura',quantita:[1,1,0,0],note:'Luca Marini'},
-    {id:'a6',data:'2026-11-29T10:15:00',padrino:'Antonio e Sara',quantita:[0,2,1,0],note:'Zio Peppe'}
-  ].map(v=>({...v,annullata:false}));
+    {id:'a6',data:'2026-11-29T10:15:00',padrino:'Antonio e Sara',quantita:[0,2,1,0],note:'Zio Peppe'},
+    {id:'a7',data:'2026-11-28T09:00:00',padrino:'Matteo e Debora',quantita:[1,0,1,0],note:'Disdetta',annullata:true,annullataIl:'2026-11-29T11:00:00'}
+  ].map(v=>({annullata:false,...v}));
   return {prezzo:20, aperte:true, gusti:gusti.map(g=>({id:g.id,nome:g.nome})), _g:gusti, _p:padrini, vendite};
 })();
 function demoCompute(){
@@ -324,7 +352,14 @@ function demoCompute(){
   return { prezzo:d.prezzo, aperte:d.aperte, gusti:d.gusti,
     scorte:d._g.map((g,i)=>({id:g.id,nome:g.nome,iniziali:g.iniziali,venduti:vend[i],rimasti:g.iniziali-vend[i]})),
     padrini:d._p.map(p=>({nome:p,pezzi:per[p],bonifico:p==='Italo e Sara'})),
-    vendite:[...d.vendite].reverse(), aggiornato:new Date().toISOString() };
+    vendite:[...d.vendite].reverse(), report:demoReport(), aggiornato:new Date().toISOString() };
+}
+function demoReport(){
+  const m = {}, k = s => s.slice(0,10);
+  const add = (g,c,x) => { if(!m[g]) m[g]={giorno:g,prenotati:0,disdetti:0}; m[g][c]+=x; };
+  demoState.vendite.forEach(v=>{ const pz=v.quantita.reduce((a,b)=>a+b,0);
+    add(k(v.data),'prenotati',pz); if(v.annullata) add(k(v.annullataIl||v.data),'disdetti',pz); });
+  return Object.keys(m).sort().map(g=>m[g]);
 }
 
 /* ---------- chiamate al server ---------- */
@@ -343,7 +378,7 @@ async function apiPost(body){
         return {ok:false, errore: st.scorte[i].rimasti===0 ? st.scorte[i].nome+' è esaurito' : st.scorte[i].nome+': ne restano solo '+st.scorte[i].rimasti};
       demoState.vendite.push({id:Math.random().toString(36).slice(2,10),data:new Date().toISOString(),padrino:body.padrino,quantita:q,note:body.cliente,annullata:false});
     } else if (body.azione==='annulla'){
-      const v = demoState.vendite.find(x=>x.id===body.id); if (v) v.annullata = true;
+      const v = demoState.vendite.find(x=>x.id===body.id); if (v){ v.annullata = true; v.annullataIl = new Date().toISOString(); }
     }
     return {ok:true, stato:demoCompute()};
   }
@@ -436,18 +471,35 @@ function render(){
      <td class="v">${p.pezzi?(p.bonifico?'<span class="ok">✓ versato</span>':'<span class="no">'+eur(p.pezzi*S.prezzo)+'</span>'):''}</td></tr>`;
   }).join('');
 
+  // report giornaliero
+  if (!S.report){ $('reportCard').classList.add('hidden'); }
+  else {
+    $('reportCard').classList.remove('hidden');
+    let cum = 0;
+    const righe = S.report.map(r=>{ cum += r.prenotati - r.disdetti; return {...r, cum}; });
+    const totP = S.report.reduce((a,r)=>a+r.prenotati,0), totD = S.report.reduce((a,r)=>a+r.disdetti,0);
+    $('repTot').textContent = totP - totD; $('repDis').textContent = totD; $('repRim').textContent = Math.max(0,totI-totV);
+    const oggi = new Date(); const oggiK = oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');
+    $('repBody').innerHTML = righe.length ? [...righe].reverse().map(r=>{
+      const d = new Date(r.giorno+'T12:00:00');
+      const lbl = d.toLocaleDateString('it-IT',{weekday:'short',day:'2-digit',month:'2-digit'});
+      return `<tr class="${r.giorno===oggiK?'oggi':''}"><td>${lbl}</td><td class="${r.prenotati?'pr':'zero'}">${r.prenotati?'+'+r.prenotati:'0'}</td>
+        <td class="${r.disdetti?'di':'zero'}">${r.disdetti?'−'+r.disdetti:'0'}</td><td class="cu">${r.cum}</td></tr>`;
+    }).join('') : '<tr><td colspan="4" class="zero" style="text-align:center;padding:12px 0">Ancora nessuna prenotazione</td></tr>';
+  }
+
   // mie vendite
-  $('mieTit').textContent = me ? 'Vendite di ' + me : 'Le mie vendite';
-  if (!me){ $('mie').innerHTML = '<p class="vuoto">Scegli il tuo nome in alto per vedere le tue vendite.</p>'; return; }
+  $('mieTit').textContent = me ? 'Prenotazioni di ' + me : 'Gestisci le tue prenotazioni';
+  if (!me){ $('mie').innerHTML = '<p class="vuoto">Scegli il tuo nome in alto per vedere le tue prenotazioni.</p>'; return; }
   const mie = S.vendite.filter(v=>v.padrino===me);
   if (!mie.length){ $('mie').innerHTML = '<p class="vuoto">Ancora nessuna vendita. Forza! 💪</p>'; return; }
   $('mie').innerHTML = mie.map(v=>{
     const items = v.quantita.map((x,i)=>x?`<span class="chip">${dot(S.gusti[i].id)}${S.gusti[i].nome} ×${x}</span>`:'').join('');
     const d = new Date(v.data);
     const ds = isNaN(d) ? '' : d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' ore '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
-    return `<div class="vend ${v.annullata?'ann':''}"><div><div class="d">${ds}${v.annullata?' · annullata':''}</div>
+    return `<div class="vend ${v.annullata?'ann':''}"><div><div class="d">${ds}${v.annullata?' · eliminata':''}</div>
       ${v.note?`<div class="cl">${esc(v.note)}</div>`:''}<div class="it">${items}</div></div>
-      ${v.annullata?'':`<button data-id="${v.id}">Annulla</button>`}</div>`;
+      ${v.annullata?'':`<button data-id="${v.id}">Elimina</button>`}</div>`;
   }).join('');
   $('mie').querySelectorAll('button').forEach(b=>b.onclick=()=>annulla(b));
 }
@@ -482,11 +534,11 @@ $('vendiBtn').onclick = async () => {
 };
 
 async function annulla(b){
-  if (!b.classList.contains('conf')){ b.classList.add('conf'); b.textContent='Sicuro?'; setTimeout(()=>{ if(b.isConnected){ b.classList.remove('conf'); b.textContent='Annulla'; } },4000); return; }
+  if (!b.classList.contains('conf')){ b.classList.add('conf'); b.textContent='Confermi?'; setTimeout(()=>{ if(b.isConnected){ b.classList.remove('conf'); b.textContent='Elimina'; } },4000); return; }
   b.disabled = true; b.textContent = '…';
   try{
     const res = await apiPost({azione:'annulla', id:b.dataset.id, padrino:$('padrino').value});
-    if (!res.ok) toast(res.errore, true); else { S = res.stato; toast('Vendita annullata'); }
+    if (!res.ok) toast(res.errore, true); else { S = res.stato; toast('Prenotazione eliminata, il panettone torna disponibile'); }
   }catch(e){ toast('Connessione non riuscita, riprova', true); }
   render();
 }

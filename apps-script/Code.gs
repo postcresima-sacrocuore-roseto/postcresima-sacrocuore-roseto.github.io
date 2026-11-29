@@ -43,7 +43,7 @@ const PREZZO_DEFAULT = 20;
 const PIN_DEFAULT = 'CAMBIAMI';
 
 // Colonne del foglio Vendite (1 = A)
-const COL = { ID: 1, DATA: 2, PADRINO: 3, GUSTO1: 4, PEZZI: 8, IMPORTO: 9, NOTE: 10, STATO: 11 };
+const COL = { ID: 1, DATA: 2, PADRINO: 3, GUSTO1: 4, PEZZI: 8, IMPORTO: 9, NOTE: 10, STATO: 11, ANNULLATA_IL: 12 };
 
 /* ---------------------------------------------------------------- */
 /* SETUP                                                            */
@@ -71,12 +71,13 @@ function setup() {
     v = ss.insertSheet('Vendite');
     const head = ['ID', 'Data e ora', 'Padrino']
       .concat(GUSTI.map(g => g.nome))
-      .concat(['Pezzi', 'Importo €', 'Cliente', 'Stato']);
+      .concat(['Pezzi', 'Importo €', 'Cliente', 'Stato', 'Annullata il']);
     v.getRange(1, 1, 1, head.length).setValues([head])
       .setFontWeight('bold').setBackground('#8B1E2D').setFontColor('#ffffff');
     v.setFrozenRows(1);
     v.getRange('B:B').setNumberFormat('dd/MM/yyyy HH:mm');
     v.getRange('I:I').setNumberFormat('€ #,##0');
+    v.getRange('L:L').setNumberFormat('dd/MM/yyyy HH:mm');
     v.setColumnWidth(10, 220);
   }
 
@@ -260,6 +261,11 @@ function annulla_(b) {
       const padrino = sh.getRange(r, COL.PADRINO).getValue();
       if (padrino !== b.padrino) throw new Error('Puoi annullare solo le tue vendite');
       sh.getRange(r, COL.STATO).setValue('annullata');
+      if (!sh.getRange(1, COL.ANNULLATA_IL).getValue()) {
+        sh.getRange(1, COL.ANNULLATA_IL).setValue('Annullata il').setFontWeight('bold')
+          .setBackground('#8B1E2D').setFontColor('#ffffff');
+      }
+      sh.getRange(r, COL.ANNULLATA_IL).setValue(new Date()).setNumberFormat('dd/MM/yyyy HH:mm');
       sh.getRange(r, 1, 1, COL.STATO).setFontColor('#999999').setFontLine('line-through');
       return;
     }
@@ -278,12 +284,24 @@ function stato_() {
   PADRINI.forEach(p => perPadrino[p] = 0);
   const vendite = [];
 
+  const tz = ss.getSpreadsheetTimeZone();
+  const giorno = d => (d instanceof Date) ? Utilities.formatDate(d, tz, 'yyyy-MM-dd') : '';
+  const perGiorno = {};
+  const conta = (g, campo, x) => {
+    if (!g) return;
+    if (!perGiorno[g]) perGiorno[g] = { giorno: g, prenotati: 0, disdetti: 0 };
+    perGiorno[g][campo] += x;
+  };
+
   const sh = ss.getSheetByName('Vendite');
   const n = sh.getLastRow() - 1;
   if (n > 0) {
-    const rows = sh.getRange(2, 1, n, COL.STATO).getValues();
+    const rows = sh.getRange(2, 1, n, COL.ANNULLATA_IL).getValues();
     rows.forEach(r => {
       const annullata = String(r[COL.STATO - 1]) === 'annullata';
+      const pzRiga = GUSTI.reduce((a, g, i) => a + (Number(r[COL.GUSTO1 - 1 + i]) || 0), 0);
+      conta(giorno(r[COL.DATA - 1]), 'prenotati', pzRiga);
+      if (annullata) conta(giorno(r[COL.ANNULLATA_IL - 1] || r[COL.DATA - 1]), 'disdetti', pzRiga);
       const q = GUSTI.map((g, i) => Number(r[COL.GUSTO1 - 1 + i]) || 0);
       if (!annullata) {
         q.forEach((x, i) => venduti[i] += x);
@@ -317,6 +335,7 @@ function stato_() {
     }),
     padrini: PADRINI.map(p => ({ nome: p, pezzi: perPadrino[p] || 0, bonifico: !!bon[p] })),
     vendite: vendite.slice(-150).reverse(),
+    report: Object.keys(perGiorno).sort().map(k => perGiorno[k]),
     aggiornato: new Date().toISOString(),
   };
 }
