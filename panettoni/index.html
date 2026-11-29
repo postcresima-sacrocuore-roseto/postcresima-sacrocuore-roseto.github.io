@@ -62,7 +62,8 @@
   .no{color:var(--grigio);font-size:.8rem}
   .vend{padding:10px 0;border-top:1px solid var(--linea);display:flex;justify-content:space-between;gap:10px;align-items:center}
   .vend .d{font-size:.78rem;color:var(--grigio)}
-  .vend .it{font-size:.92rem;margin-top:2px}
+  .vend .cl{font-weight:700;font-size:.98rem;margin-top:2px}
+  .vend .it{font-size:.88rem;color:var(--grigio);margin-top:1px}
   .vend .nt{font-size:.82rem;color:var(--grigio);font-style:italic}
   .vend.ann{opacity:.45}
   .vend.ann .it{text-decoration:line-through}
@@ -105,8 +106,8 @@
       <label class="lbl" for="padrino">Chi sei?</label>
       <select id="padrino"><option value="">Scegli il tuo nome…</option></select>
       <div id="gusti" style="margin-top:8px"></div>
-      <label class="lbl" for="note" style="margin-top:6px">Cliente o nota (facoltativo)</label>
-      <input id="note" type="text" maxlength="200" placeholder="es. zia Anna">
+      <label class="lbl" for="note" style="margin-top:6px">Per chi è? <b style="color:var(--bordeaux)">*</b></label>
+      <input id="note" type="text" maxlength="100" placeholder="Nome e cognome" autocomplete="off">
       <div class="tot"><span id="totPz">0 panettoni</span><b id="totEur">€ 0</b></div>
       <button class="btn" id="vendiBtn" disabled>Registra vendita</button>
       <p id="chiuso" class="vuoto hidden" style="margin:10px 0 0;text-align:center">Le vendite sono chiuse.</p>
@@ -174,11 +175,11 @@ const demoState = (() => {
   const padrini = ['Debora e Matteo','Italo e Sara','Andrea e Maria','Beatrice e Andrea','Alex ed Elisa',
     'Laura e Alfonso','Simone e Chiara','Melania e Vincenzo','Antonio e Sara'];
   const vendite = [
-    {id:'a1',data:'2026-11-27T18:20:00',padrino:'Debora e Matteo',quantita:[2,1,3,0],note:'famiglia Rossi'},
-    {id:'a2',data:'2026-11-27T19:05:00',padrino:'Laura e Alfonso',quantita:[3,0,2,1],note:'colleghi'},
-    {id:'a3',data:'2026-11-28T12:40:00',padrino:'Italo e Sara',quantita:[1,2,2,2],note:''},
-    {id:'a4',data:'2026-11-28T17:10:00',padrino:'Simone e Chiara',quantita:[2,0,1,1],note:'nonna'},
-    {id:'a5',data:'2026-11-28T20:30:00',padrino:'Laura e Alfonso',quantita:[1,1,0,0],note:'vicini'}
+    {id:'a1',data:'2026-11-27T18:20:00',padrino:'Debora e Matteo',quantita:[2,1,3,0],note:'Famiglia Rossi'},
+    {id:'a2',data:'2026-11-27T19:05:00',padrino:'Laura e Alfonso',quantita:[3,0,2,1],note:'Marco Di Sante'},
+    {id:'a3',data:'2026-11-28T12:40:00',padrino:'Italo e Sara',quantita:[1,2,2,2],note:'Anna Ferri'},
+    {id:'a4',data:'2026-11-28T17:10:00',padrino:'Simone e Chiara',quantita:[2,0,1,1],note:'Nonna Pina'},
+    {id:'a5',data:'2026-11-28T20:30:00',padrino:'Laura e Alfonso',quantita:[1,1,0,0],note:'Luca Marini'}
   ].map(v=>({...v,annullata:false}));
   return {prezzo:20, aperte:true, gusti:gusti.map(g=>({id:g.id,nome:g.nome})), _g:gusti, _p:padrini, vendite};
 })();
@@ -271,7 +272,7 @@ function render(){
   const n = Object.values(qta).reduce((a,b)=>a+b,0);
   $('totPz').textContent = pz(n);
   $('totEur').textContent = eur(n*S.prezzo);
-  $('vendiBtn').disabled = busy || !n || !sel.value || !S.aperte;
+  $('vendiBtn').disabled = busy || !n || !sel.value || !S.aperte || !$('note').value.trim();
   $('chiuso').classList.toggle('hidden', S.aperte);
 
   // scorte
@@ -300,7 +301,7 @@ function render(){
     const d = new Date(v.data);
     const ds = isNaN(d) ? '' : d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' ore '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
     return `<div class="vend ${v.annullata?'ann':''}"><div><div class="d">${ds}${v.annullata?' · annullata':''}</div>
-      <div class="it">${items}</div>${v.note?`<div class="nt">${esc(v.note)}</div>`:''}</div>
+      ${v.note?`<div class="cl">${esc(v.note)}</div>`:''}<div class="it">${items}</div></div>
       ${v.annullata?'':`<button data-id="${v.id}">Annulla</button>`}</div>`;
   }).join('');
   $('mie').querySelectorAll('button').forEach(b=>b.onclick=()=>annulla(b));
@@ -308,6 +309,7 @@ function render(){
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* ---------- azioni ---------- */
+$('note').addEventListener('input', () => { resetConferma(); render(); });
 $('padrino').onchange = () => { store.set('pc_padrino', $('padrino').value); resetConferma(); render(); };
 
 let attesaConferma = false;
@@ -323,7 +325,7 @@ $('vendiBtn').onclick = async () => {
   }
   busy = true; $('vendiBtn').disabled = true; $('vendiBtn').textContent = 'Salvataggio…';
   try{
-    const res = await apiPost({azione:'vendi', padrino:$('padrino').value, quantita:qta, note:$('note').value.trim()});
+    const res = await apiPost({azione:'vendi', padrino:$('padrino').value, quantita:qta, note:$('note').value.trim(), cliente:$('note').value.trim()});
     if (!res.ok){ toast(res.errore, true); if (res.stato) S = res.stato; else await carica(true); }
     else { S = res.stato; qta = {}; $('note').value=''; toast('Vendita registrata! Grazie 🙏'); }
   }catch(e){ toast('Connessione non riuscita, riprova', true); }

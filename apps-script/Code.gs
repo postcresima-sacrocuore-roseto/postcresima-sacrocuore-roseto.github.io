@@ -1,3 +1,5 @@
+/** @OnlyCurrentDoc */
+
 /**
  * PANETTONI POST CRESIMA 2026
  * Backend su Google Sheet per la pagina dei padrini.
@@ -5,6 +7,9 @@
  * Primo avvio: esegui una volta la funzione "setup" dall'editor.
  * Crea i fogli Vendite, Scorte, Padrini e Config se non esistono
  * (quelli già presenti non vengono toccati).
+ *
+ * Se le formule dei fogli Scorte o Padrini danno #ERROR!,
+ * esegui la funzione "riparaFormule".
  */
 
 const GUSTI = [
@@ -58,7 +63,7 @@ function setup() {
     v = ss.insertSheet('Vendite');
     const head = ['ID', 'Data e ora', 'Padrino']
       .concat(GUSTI.map(g => g.nome))
-      .concat(['Pezzi', 'Importo €', 'Cliente / note', 'Stato']);
+      .concat(['Pezzi', 'Importo €', 'Cliente', 'Stato']);
     v.getRange(1, 1, 1, head.length).setValues([head])
       .setFontWeight('bold').setBackground('#8B1E2D').setFontColor('#ffffff');
     v.setFrozenRows(1);
@@ -77,14 +82,9 @@ function setup() {
       const r = i + 2;
       const colLetter = String.fromCharCode(64 + COL.GUSTO1 + i); // D, E, F, G
       s.getRange(r, 1, 1, 2).setValues([[g.nome, g.iniziali]]);
-      s.getRange(r, 3).setFormula(`=SUMIFS(Vendite!${colLetter}:${colLetter},Vendite!K:K,"<>annullata")`);
-      s.getRange(r, 4).setFormula(`=B${r}-C${r}`);
     });
     const t = GUSTI.length + 2;
-    s.getRange(t, 1).setValue('TOTALE').setFontWeight('bold');
-    s.getRange(t, 2).setFormula(`=SUM(B2:B${t - 1})`);
-    s.getRange(t, 3).setFormula(`=SUM(C2:C${t - 1})`);
-    s.getRange(t, 4).setFormula(`=SUM(D2:D${t - 1})`);
+    s.getRange(t, 1).setValue('TOTALE');
     s.getRange(t, 1, 1, 4).setFontWeight('bold');
     s.setColumnWidth(1, 180);
   }
@@ -98,8 +98,6 @@ function setup() {
     PADRINI.forEach((nome, i) => {
       const r = i + 2;
       p.getRange(r, 1).setValue(nome);
-      p.getRange(r, 2).setFormula(`=SUMIFS(Vendite!H:H,Vendite!C:C,A${r},Vendite!K:K,"<>annullata")`);
-      p.getRange(r, 3).setFormula(`=B${r}*Config!$B$2`);
     });
     const last = PADRINI.length + 1;
     p.getRange(2, 4, PADRINI.length, 1).insertCheckboxes();
@@ -107,16 +105,59 @@ function setup() {
     p.getRange(2, 5, PADRINI.length, 1).setNumberFormat('dd/MM/yyyy');
     const t = last + 1;
     p.getRange(t, 1).setValue('TOTALE');
-    p.getRange(t, 2).setFormula(`=SUM(B2:B${last})`);
-    p.getRange(t, 3).setFormula(`=SUM(C2:C${last})`).setNumberFormat('€ #,##0');
-    p.getRange(t, 4).setFormula(`=SUMIF(D2:D${last},TRUE,C2:C${last})`).setNumberFormat('"versati " € #,##0');
+    p.getRange(t, 3).setNumberFormat('€ #,##0');
+    p.getRange(t, 4).setNumberFormat('"versati " € #,##0');
     p.getRange(t, 1, 1, 4).setFontWeight('bold');
     p.setColumnWidth(1, 180);
   }
 
+  riparaFormule();
+
   // Elimina il "Foglio1" vuoto creato di default, se c'è ed è vuoto
   const def = ss.getSheetByName('Foglio1') || ss.getSheetByName('Sheet1');
   if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
+}
+
+/**
+ * Scrive (o riscrive) le formule dei fogli Scorte e Padrini,
+ * usando il separatore giusto per la lingua del foglio (; in italiano).
+ */
+function riparaFormule() {
+  const ss = SpreadsheetApp.getActive();
+  const sep = separatore_();
+  const f = txt => txt.replace(/,/g, sep);
+
+  const s = ss.getSheetByName('Scorte');
+  GUSTI.forEach((g, i) => {
+    const r = i + 2;
+    const c = String.fromCharCode(64 + COL.GUSTO1 + i); // D, E, F, G
+    s.getRange(r, 3).setFormula(f(`=SUMIFS(Vendite!${c}:${c},Vendite!K:K,"<>annullata")`));
+    s.getRange(r, 4).setFormula(`=B${r}-C${r}`);
+  });
+  const ts = GUSTI.length + 2;
+  ['B', 'C', 'D'].forEach((c, k) => s.getRange(ts, 2 + k).setFormula(`=SUM(${c}2:${c}${ts - 1})`));
+
+  const p = ss.getSheetByName('Padrini');
+  const last = PADRINI.length + 1;
+  PADRINI.forEach((nome, i) => {
+    const r = i + 2;
+    p.getRange(r, 2).setFormula(f(`=SUMIFS(Vendite!H:H,Vendite!C:C,A${r},Vendite!K:K,"<>annullata")`));
+    p.getRange(r, 3).setFormula(`=B${r}*Config!$B$2`);
+  });
+  const tp = last + 1;
+  p.getRange(tp, 2).setFormula(`=SUM(B2:B${last})`);
+  p.getRange(tp, 3).setFormula(`=SUM(C2:C${last})`);
+  p.getRange(tp, 4).setFormula(f(`=SUMIF(D2:D${last},1=1,C2:C${last})`));
+}
+
+/** Prova una formula con la virgola: se dà errore, il foglio vuole il punto e virgola. */
+function separatore_() {
+  const cell = SpreadsheetApp.getActive().getSheetByName('Config').getRange('Z1');
+  cell.setFormula('=SUM(1,2)');
+  SpreadsheetApp.flush();
+  const ok = cell.getValue() === 3;
+  cell.clearContent();
+  return ok ? ',' : ';';
 }
 
 /* ---------------------------------------------------------------- */
@@ -175,7 +216,8 @@ function vendi_(b) {
     }
   });
 
-  const note = String(b.note || '').slice(0, 200);
+  const note = String(b.cliente || b.note || '').trim().slice(0, 100);
+  if (!note) throw new Error('Scrivi per chi è il panettone');
   const id = Utilities.getUuid().slice(0, 8);
   const row = [id, new Date(), b.padrino].concat(q).concat([pezzi, pezzi * cfg.prezzo, note, '']);
   SpreadsheetApp.getActive().getSheetByName('Vendite').appendRow(row);
