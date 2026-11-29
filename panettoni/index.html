@@ -55,13 +55,23 @@
     background-repeat:no-repeat;background-position:right 14px center}
   select:focus,input:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 3px var(--oro-chiaro)}
 
-  .chi-griglia{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
-  .chi-griglia button{font:inherit;font-size:.92rem;font-weight:700;color:var(--testo);background:var(--crema);border:1.5px solid var(--linea);
-    border-radius:14px;padding:12px 8px;cursor:pointer;touch-action:manipulation;line-height:1.2}
-  .chi-griglia button.on{background:var(--bordeaux);border-color:var(--bordeaux);color:#fff}
-  .chi-scelto{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bordeaux-chiaro);border-radius:14px;padding:12px 14px;margin-bottom:4px}
-  .chi-scelto b{color:var(--bordeaux)}
-  .chi-scelto button{font:inherit;font-size:.85rem;font-weight:700;color:var(--bordeaux);background:#fff;border:0;border-radius:10px;padding:7px 12px;cursor:pointer}
+  .dd{position:relative;margin-bottom:4px}
+  .dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font:inherit;font-size:1rem;font-weight:700;
+    padding:13px 14px;border:1.5px solid var(--linea);border-radius:14px;background:#fff;color:var(--bordeaux);cursor:pointer;text-align:left}
+  .dd-btn .ph{color:var(--grigio);font-weight:600}
+  .dd-btn svg{transition:transform .2s;flex:none}
+  .dd.open .dd-btn{border-color:var(--oro);box-shadow:0 0 0 3px var(--oro-chiaro)}
+  .dd.open .dd-btn svg{transform:rotate(180deg)}
+  .dd-list{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border-radius:16px;z-index:15;overflow:hidden;
+    box-shadow:0 10px 30px rgba(90,30,40,.18);border:1px solid var(--linea);
+    opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .15s,transform .15s}
+  .dd.open .dd-list{opacity:1;transform:none;pointer-events:auto}
+  .dd-list button{display:flex;width:100%;align-items:center;justify-content:space-between;font:inherit;font-size:.98rem;color:var(--testo);
+    background:#fff;border:0;border-top:1px solid var(--linea);padding:13px 16px;cursor:pointer;text-align:left}
+  .dd-list button:first-child{border-top:0}
+  .dd-list button:active{background:var(--crema)}
+  .dd-list button.on{background:var(--bordeaux-chiaro);color:var(--bordeaux);font-weight:800}
+  .dd-list button.on::after{content:"✓";font-weight:800}
   .gusto{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--linea)}
   .gusto:first-of-type{border-top:0}
   .gusto .l{display:flex;align-items:center;gap:12px}
@@ -192,8 +202,14 @@
     <section class="card">
       <h2>Nuova vendita</h2>
       <select id="padrino" class="hidden" aria-hidden="true"><option value=""></option></select>
-      <div id="chiScelto" class="chi-scelto hidden"><span>Sei <b id="chiNome"></b></span><button type="button" id="chiCambia">cambia</button></div>
-      <div id="chiScegli"><label class="lbl">Chi sei? Tocca il tuo nome</label><div id="chiGriglia" class="chi-griglia"></div></div>
+      <label class="lbl">Chi sei?</label>
+      <div class="dd" id="dd">
+        <button type="button" class="dd-btn" id="ddBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span id="ddTxt" class="ph">Scegli il tuo nome…</span>
+          <svg width="14" height="9" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="#8B1E2D" stroke-width="2"/></svg>
+        </button>
+        <div class="dd-list" id="ddList" role="listbox"></div>
+      </div>
       <div id="gusti" style="margin-top:8px"></div>
       <label class="lbl" for="note" style="margin-top:6px">Per chi è? <b style="color:var(--bordeaux)">*</b></label>
       <input id="note" type="text" maxlength="100" placeholder="Nome e cognome" autocomplete="off">
@@ -251,7 +267,6 @@ let S = null;
 let qta = {};
 let pin = store.get('pc_pin') || '';
 let busy = false;
-let scegliAperto = false;
 
 /* ---------- dati di prova per l'anteprima ---------- */
 const demoState = (() => {
@@ -342,12 +357,11 @@ function render(){
     S.padrini.forEach(p=>{ const o=document.createElement('option'); o.value=o.textContent=p.nome; sel.appendChild(o); });
   }
   if (cur && S.padrini.some(p=>p.nome===cur)) sel.value = cur;
-  const scelto = sel.value && !scegliAperto;
-  $('chiScelto').classList.toggle('hidden', !scelto);
-  $('chiScegli').classList.toggle('hidden', !!scelto);
-  $('chiNome').textContent = sel.value;
-  $('chiGriglia').innerHTML = [...S.padrini].sort((x,y)=>x.nome.localeCompare(y.nome,'it')).map(p=>`<button type="button" class="${p.nome===sel.value?'on':''}" data-n="${esc(p.nome)}">${esc(p.nome)}</button>`).join('');
-  $('chiGriglia').querySelectorAll('button').forEach(b=>b.onclick=()=>{ sel.value=b.dataset.n; scegliAperto=false; sel.onchange(); });
+  $('ddTxt').textContent = sel.value || 'Scegli il tuo nome…';
+  $('ddTxt').className = sel.value ? '' : 'ph';
+  $('ddList').innerHTML = [...S.padrini].sort((x,y)=>x.nome.localeCompare(y.nome,'it')).map(p=>
+    `<button type="button" role="option" class="${p.nome===sel.value?'on':''}" data-n="${esc(p.nome)}">${esc(p.nome)}</button>`).join('');
+  $('ddList').querySelectorAll('button').forEach(b=>b.onclick=()=>{ sel.value=b.dataset.n; chiudiDd(); sel.onchange(); });
 
   // obiettivo
   const totI = S.scorte.reduce((a,s)=>a+s.iniziali,0), totV = S.scorte.reduce((a,s)=>a+s.venduti,0);
@@ -414,7 +428,9 @@ function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 
 /* ---------- azioni ---------- */
 $('note').addEventListener('input', () => { resetConferma(); render(); });
-$('chiCambia').onclick = () => { scegliAperto = true; render(); };
+function chiudiDd(){ $('dd').classList.remove('open'); $('ddBtn').setAttribute('aria-expanded','false'); }
+$('ddBtn').onclick = e => { e.stopPropagation(); const o = $('dd').classList.toggle('open'); $('ddBtn').setAttribute('aria-expanded', o); };
+document.addEventListener('click', e => { if (!$('dd').contains(e.target)) chiudiDd(); });
 $('padrino').onchange = () => { store.set('pc_padrino', $('padrino').value); resetConferma(); render(); };
 
 let attesaConferma = false;
