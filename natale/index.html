@@ -74,8 +74,11 @@
   .btn{text-align:center}
   .btn.wa{background:#1f9d55;box-shadow:0 4px 14px rgba(31,157,85,.25);margin-top:10px}
 
-  .invito{margin:12px auto 0;display:inline-block;background:#fff;border-radius:20px;padding:6px 14px;font-size:.9rem;font-weight:700;color:var(--bordeaux);
-    box-shadow:0 2px 8px rgba(90,30,40,.08)}
+  .invito{text-align:center;margin:18px 0 0;font-size:1.15rem;color:var(--testo)}
+  .invito b{color:var(--bordeaux);font-weight:800}
+  .spiega{background:var(--oro-chiaro);border-radius:16px;padding:12px 14px;margin-top:14px;font-size:.9rem;line-height:1.5}
+  .spiega b{color:var(--bordeaux)}
+  .r .nm small.pr{color:var(--bordeaux);font-weight:800}
   .prenota{background:#fff;border-radius:22px;padding:22px 18px;margin-top:26px;box-shadow:0 4px 18px rgba(90,30,40,.1);border:2px solid var(--oro-chiaro)}
   .r{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px dashed var(--linea)}
   .r:first-child{border-top:0}
@@ -111,14 +114,26 @@
     <path d="M56 1 L57.6 5.4 L62 7 L57.6 8.6 L56 13 L54.4 8.6 L50 7 L54.4 5.4Z" fill="#B8904A"/>
   </svg>
   <div><span class="tag">🎄 Natale 2026</span></div>
-  <p id="invito" class="invito hidden"></p>
   <h1>Panettoni artigianali</h1>
   <p class="motto">Un piccolo gesto, un grande assaggio,<br><span>uno splendido ricordo.</span></p>
 </header>
 
 <div class="wrap">
   <div class="foto"><img src="panettone.jpg" alt="Panettone artigianale confezionato con fiocco rosso e bigliettino del Post Cresima" width="900" height="900"></div>
+  <p id="invito" class="invito hidden">Prenota da <b id="invitoNome"></b></p>
 
+  <section id="prenota" class="prenota hidden">
+    <h2 style="margin-top:0">Scegli il tuo gusto</h2>
+    <p class="sub2">Tutti a 20 € · confezionati con fiocco e bigliettino</p>
+    <div id="righe"></div>
+    <div class="spiega" id="spiega"></div>
+    <label class="lbl" for="nome">Il tuo nome e cognome</label>
+    <input id="nome" type="text" maxlength="60" placeholder="es. Anna Rossi" autocomplete="name">
+    <div class="tot"><span id="totPz">0 panettoni</span><b id="totEur">0 €</b></div>
+    <a class="btn wa" id="invia" href="#" target="_blank" rel="noopener" aria-disabled="true">Invia la prenotazione su WhatsApp</a>
+  </section>
+
+  <div id="generico">
   <h2>Scegli il tuo gusto</h2>
   <p class="sub2">Tutti a 20 € · confezionati con fiocco e bigliettino</p>
   <div class="gusti">
@@ -128,23 +143,17 @@
     <div class="g"><span class="dot" style="background:var(--g-cioccolati)"></span><div><b>Ai tre cioccolati</b><small>per i più golosi</small></div><span class="p">20 €</span></div>
   </div>
 
+  </div>
+
   <div class="perche">
     <b>Grazie!</b>
     <p>Con questo panettone sostieni il <strong>campo estivo</strong> e il <strong>pellegrinaggio</strong> dei ragazzi e delle ragazze del gruppo Post Cresima della Parrocchia del Sacro Cuore di Roseto degli Abruzzi.</p>
     <div class="icone">⛺ 🙏 ❤️</div>
   </div>
 
-  <section id="prenota" class="prenota hidden">
-    <h2 style="margin-top:0">Prenota il tuo</h2>
-    <p class="sub2" id="prenotaSub"></p>
-    <div id="righe"></div>
-    <label class="lbl" for="nome">Il tuo nome e cognome</label>
-    <input id="nome" type="text" maxlength="60" placeholder="es. Anna Rossi" autocomplete="name">
-    <div class="tot"><span id="totPz">0 panettoni</span><b id="totEur">0 €</b></div>
-    <a class="btn wa" id="invia" href="#" target="_blank" rel="noopener" aria-disabled="true">Invia la prenotazione su WhatsApp</a>
-    <p class="nota" style="margin-top:10px">Si apre WhatsApp con il messaggio già pronto: devi solo premere invio.</p>
-  </section>
 
+
+  <div id="come">
   <h2 id="comeTit">Come prenotare</h2>
   <div class="passi">
     <div class="passo"><span class="n">1</span><span>Scegli gusti e quantità</span></div>
@@ -152,9 +161,9 @@
     <div class="passo"><span class="n">3</span><span>Ritira il tuo panettone e paga alla consegna</span></div>
   </div>
   <p class="nota">Disponibilità limitata: <b>fino a esaurimento</b> dei panettoni</p>
+  </div>
 
-  <button class="btn" id="condividi" type="button">❤️ Condividi con amici e parenti</button>
-  <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Invia su WhatsApp</a>
+
 
   <footer><span class="fs">Santo Natale a tutti</span>
     Gruppo Post Cresima · Parrocchia Sacro Cuore<br>Roseto degli Abruzzi (TE)<br>
@@ -181,30 +190,19 @@
   const chiave = (new URLSearchParams(location.search).get('p') || '').toLowerCase().trim();
   const P = PADRINI[chiave] || null;
 
-  const base = 'https://postcresima-sacrocuore-roseto.github.io/natale/';
-  const url = P ? base + '?p=' + encodeURIComponent(chiave) : base + '?v=2';
-  const testo = '🎄 Panettoni artigianali del Post Cresima, 4 gusti a 20 €. Con il tuo acquisto sostieni il campo estivo dei ragazzi! ';
-  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(testo + url);
-  const t = $('toast');
-  $('condividi').onclick = async () => {
-    try {
-      if (navigator.share) { await navigator.share({ title: 'Panettoni artigianali · Post Cresima', text: testo, url }); return; }
-      await navigator.clipboard.writeText(testo + url);
-      t.textContent = 'Link copiato! Incollalo dove vuoi'; t.className = 'show'; setTimeout(() => t.className = '', 2500);
-    } catch (e) {}
-  };
-
   if (P) {
     const q = {}; GUSTI.forEach(g => q[g.id] = 0);
-    $('invito').textContent = '🎁 da ' + P.nome;
+    $('invitoNome').textContent = P.nome;
+    const ad = /^[aeiouAEIOU]/.test(P.nome) ? 'ad ' : 'a ';
+    $('invia').textContent = 'Invia la prenotazione ' + ad + P.nome;
     $('invito').classList.remove('hidden');
     $('prenota').classList.remove('hidden');
-    $('prenotaSub').textContent = 'Scegli i gusti: la richiesta arriva direttamente a ' + P.nome;
-    $('passo2').innerHTML = 'Tocca <b>Invia la prenotazione</b>: arriva su WhatsApp a <b>' + P.nome + '</b>';
+    $('generico').classList.add('hidden'); $('come').classList.add('hidden');
+    $('spiega').innerHTML = 'Scegli i gusti, scrivi il tuo nome e tocca il pulsante verde: la richiesta arriva su <b>WhatsApp</b> ' + ad + '<b>' + P.nome + '</b>, che ti confermano. Ritiri il panettone e paghi alla consegna. <b>Fino a esaurimento.</b>';
     const pz = n => n + (n === 1 ? ' panettone' : ' panettoni');
     const render = () => {
       $('righe').innerHTML = GUSTI.map(g => `<div class="r"><span class="dot" style="background:${g.col}"></span>
-        <span class="nm">${g.nome}${g.sub ? `<small>${g.sub}</small>` : ''}</span>
+        <span class="nm">${g.nome}${g.sub ? `<small>${g.sub}</small>` : ''}<small class="pr">${PREZZO} €</small></span>
         <span class="st"><button type="button" data-id="${g.id}" data-d="-1" ${q[g.id] ? '' : 'disabled'} aria-label="meno">−</button>
         <span class="q">${q[g.id]}</span><button type="button" class="piu" data-id="${g.id}" data-d="1" ${q[g.id] >= 20 ? 'disabled' : ''} aria-label="più">+</button></span></div>`).join('');
       $('righe').querySelectorAll('button').forEach(b => b.onclick = () => { q[b.dataset.id] += Number(b.dataset.d); render(); });
