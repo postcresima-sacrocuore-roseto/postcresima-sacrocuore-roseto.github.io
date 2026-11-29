@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8B1E2D">
+<title>Panettoni Post Cresima 2026</title>
+<style>
+  :root{
+    --bordeaux:#8B1E2D; --bordeaux-dark:#6c1622; --oro:#B8904A; --crema:#FBF7F2;
+    --testo:#2b2224; --grigio:#7a6f70; --linea:#eadfd6; --verde:#2e7d4f; --rosso:#b3261e;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--crema);color:var(--testo);
+    -webkit-font-smoothing:antialiased;padding-bottom:40px}
+  header{background:var(--bordeaux);color:#fff;padding:18px 18px 22px;padding-top:max(18px,env(safe-area-inset-top))}
+  header h1{margin:0;font-size:1.35rem;letter-spacing:.2px}
+  header p{margin:4px 0 0;font-size:.85rem;opacity:.85}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px}
+  .card{background:var(--card);border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 1px 3px rgba(60,20,20,.08)}
+  .card h2{margin:0 0 12px;font-size:1.02rem;color:var(--bordeaux)}
+  .banner{background:#fff4d6;border:1px solid #f0d58a;color:#6b5200;font-size:.85rem;padding:10px 12px;border-radius:12px;margin-top:14px}
+  label.lbl{display:block;font-size:.85rem;color:var(--grigio);margin:0 0 6px}
+  select,input[type=text],input[type=password],input[type=tel]{width:100%;font:inherit;font-size:1rem;padding:12px;border:1px solid var(--linea);
+    border-radius:12px;background:#fff;color:var(--testo)}
+  select:focus,input:focus{outline:2px solid var(--oro);border-color:transparent}
+  .gusto{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--linea)}
+  .gusto:first-of-type{border-top:0}
+  .gusto .nome{font-weight:600}
+  .gusto .rim{font-size:.8rem;color:var(--grigio);margin-top:2px}
+  .gusto.esaurito .nome{color:#aaa;text-decoration:line-through}
+  .gusto.esaurito .rim{color:var(--rosso);font-weight:600}
+  .step{display:flex;align-items:center;gap:6px}
+  .step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--linea);background:#fff;font-size:1.4rem;line-height:1;
+    color:var(--bordeaux);cursor:pointer;touch-action:manipulation}
+  .step button:disabled{opacity:.3}
+  .step .q{min-width:28px;text-align:center;font-size:1.2rem;font-weight:700}
+  .tot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 12px;padding-top:12px;border-top:2px solid var(--linea)}
+  .tot b{font-size:1.25rem;color:var(--bordeaux)}
+  .btn{width:100%;padding:15px;border:0;border-radius:14px;background:var(--bordeaux);color:#fff;font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer}
+  .btn:disabled{background:#c9b5b8}
+  .btn.conf{background:var(--oro)}
+  .btn.sec{background:#fff;color:var(--bordeaux);border:1px solid var(--bordeaux);font-weight:600;padding:12px}
+  .bar{height:10px;background:#f1e7e0;border-radius:6px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:var(--bordeaux);border-radius:6px}
+  .bar.basso i{background:var(--oro)}
+  .bar.zero i{background:#ccc}
+  .sc-row{margin-bottom:12px}
+  .sc-row .top{display:flex;justify-content:space-between;font-size:.92rem}
+  .sc-row .top span:last-child{color:var(--grigio)}
+  .big{display:flex;gap:10px;margin-bottom:14px}
+  .big div{flex:1;background:var(--crema);border-radius:12px;padding:10px 12px}
+  .big small{display:block;color:var(--grigio);font-size:.75rem}
+  .big b{font-size:1.25rem}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  td{padding:9px 0;border-top:1px solid var(--linea)}
+  td.n{text-align:right;white-space:nowrap}
+  tr.me td{font-weight:700;color:var(--bordeaux)}
+  .ok{color:var(--verde);font-size:.8rem;font-weight:600}
+  .no{color:var(--grigio);font-size:.8rem}
+  .vend{padding:10px 0;border-top:1px solid var(--linea);display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .vend .d{font-size:.78rem;color:var(--grigio)}
+  .vend .it{font-size:.92rem;margin-top:2px}
+  .vend .nt{font-size:.82rem;color:var(--grigio);font-style:italic}
+  .vend.ann{opacity:.45}
+  .vend.ann .it{text-decoration:line-through}
+  .vend button{border:1px solid var(--linea);background:#fff;color:var(--rosso);border-radius:10px;padding:8px 10px;font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap}
+  .vend button.conf{background:var(--rosso);color:#fff;border-color:var(--rosso)}
+  .vuoto{color:var(--grigio);font-size:.9rem}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--testo);color:#fff;padding:12px 18px;
+    border-radius:12px;font-size:.95rem;transition:transform .25s;max-width:90%;text-align:center;z-index:9}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  #toast.err{background:var(--rosso)}
+  .refresh{display:block;margin:16px auto 0;background:none;border:0;color:var(--grigio);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer}
+  .hidden{display:none}
+  footer{text-align:center;color:var(--grigio);font-size:.75rem;margin-top:22px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="padding:0">
+    <h1>🎄 Panettoni Post Cresima</h1>
+    <p>Natale 2026 · Parrocchia Sacro Cuore, Roseto degli Abruzzi</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="demo" class="banner hidden">Modalità anteprima: i dati sono di prova e non vengono salvati.</div>
+
+  <!-- PIN -->
+  <section id="pinCard" class="card hidden">
+    <h2>Accesso padrini</h2>
+    <label class="lbl" for="pin">Inserisci il PIN che trovi nella chat dei padrini</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    <div style="height:12px"></div>
+    <button class="btn" id="pinBtn">Entra</button>
+  </section>
+
+  <div id="app" class="hidden">
+    <!-- NUOVA VENDITA -->
+    <section class="card">
+      <h2>Nuova vendita</h2>
+      <label class="lbl" for="padrino">Chi sei?</label>
+      <select id="padrino"><option value="">Scegli il tuo nome…</option></select>
+      <div id="gusti" style="margin-top:8px"></div>
+      <label class="lbl" for="note" style="margin-top:6px">Cliente o nota (facoltativo)</label>
+      <input id="note" type="text" maxlength="200" placeholder="es. zia Anna">
+      <div class="tot"><span id="totPz">0 panettoni</span><b id="totEur">€ 0</b></div>
+      <button class="btn" id="vendiBtn" disabled>Registra vendita</button>
+      <p id="chiuso" class="vuoto hidden" style="margin:10px 0 0;text-align:center">Le vendite sono chiuse.</p>
+    </section>
+
+    <!-- SCORTE -->
+    <section class="card">
+      <h2>Scorte</h2>
+      <div class="big">
+        <div><small>Venduti</small><b id="bigVend">0</b></div>
+        <div><small>Rimasti</small><b id="bigRim">0</b></div>
+        <div><small>Raccolto</small><b id="bigEur">€ 0</b></div>
+      </div>
+      <div id="scorte"></div>
+    </section>
+
+    <!-- PADRINI -->
+    <section class="card">
+      <h2>Classifica padrini</h2>
+      <table><tbody id="classifica"></tbody></table>
+    </section>
+
+    <!-- MIE VENDITE -->
+    <section class="card">
+      <h2 id="mieTit">Le mie vendite</h2>
+      <div id="mie"><p class="vuoto">Scegli il tuo nome in alto per vedere le tue vendite.</p></div>
+    </section>
+
+    <button class="refresh" id="refresh">Aggiorna</button>
+    <footer>Il ricavato sostiene il campo estivo e il pellegrinaggio dei ragazzi 💪</footer>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIGURAZIONE
+   Incolla qui l'URL della web app Apps Script (finisce con /exec).
+   Se resta vuoto, la pagina gira in modalità anteprima.
+   ============================================================ */
+const API_URL = '';
+
+const DEMO = !API_URL;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+
+let S = null;               // stato dal server
+let qta = {};               // quantità in composizione
+let pin = store.get('pc_pin') || '';
+let busy = false;
+
+/* ---------- dati di prova per l'anteprima ---------- */
+const demoState = (() => {
+  const gusti = [
+    {id:'mandorlato',nome:'Mandorlato',iniziali:36},
+    {id:'bosco',nome:'Frutti di bosco',iniziali:48},
+    {id:'cioccolati',nome:'3 cioccolati',iniziali:68},
+    {id:'pera',nome:'Pera e cioccolato',iniziali:48}
+  ];
+  const padrini = ['Debora e Matteo','Italo e Sara','Andrea e Maria','Beatrice e Andrea','Alex ed Elisa',
+    'Laura e Alfonso','Simone e Chiara','Melania e Vincenzo','Antonio e Sara'];
+  const vendite = [
+    {id:'a1',data:'2026-11-27T18:20:00',padrino:'Debora e Matteo',quantita:[2,1,3,0],note:'famiglia Rossi'},
+    {id:'a2',data:'2026-11-27T19:05:00',padrino:'Laura e Alfonso',quantita:[3,0,2,1],note:'colleghi'},
+    {id:'a3',data:'2026-11-28T12:40:00',padrino:'Italo e Sara',quantita:[1,2,2,2],note:''},
+    {id:'a4',data:'2026-11-28T17:10:00',padrino:'Simone e Chiara',quantita:[2,0,1,1],note:'nonna'},
+    {id:'a5',data:'2026-11-28T20:30:00',padrino:'Laura e Alfonso',quantita:[1,1,0,0],note:'vicini'}
+  ].map(v=>({...v,annullata:false}));
+  return {prezzo:20, aperte:true, gusti:gusti.map(g=>({id:g.id,nome:g.nome})), _g:gusti, _p:padrini, vendite};
+})();
+function demoCompute(){
+  const d = demoState;
+  const vend = d._g.map(()=>0), per = {};
+  d._p.forEach(p=>per[p]=0);
+  d.vendite.forEach(v=>{ if(v.annullata) return;
+    v.quantita.forEach((x,i)=>vend[i]+=x); per[v.padrino]+=v.quantita.reduce((a,b)=>a+b,0); });
+  return { prezzo:d.prezzo, aperte:d.aperte, gusti:d.gusti,
+    scorte:d._g.map((g,i)=>({id:g.id,nome:g.nome,iniziali:g.iniziali,venduti:vend[i],rimasti:g.iniziali-vend[i]})),
+    padrini:d._p.map(p=>({nome:p,pezzi:per[p],bonifico:p==='Italo e Sara'})),
+    vendite:[...d.vendite].reverse(), aggiornato:new Date().toISOString() };
+}
+
+/* ---------- chiamate al server ---------- */
+async function apiGet(){
+  if (DEMO) return {ok:true, stato:demoCompute()};
+  const r = await fetch(API_URL + '?pin=' + encodeURIComponent(pin));
+  return r.json();
+}
+async function apiPost(body){
+  if (DEMO){
+    await new Promise(r=>setTimeout(r,400));
+    if (body.azione==='vendi'){
+      const st = demoCompute();
+      const q = demoState._g.map(g=>body.quantita[g.id]||0);
+      for (let i=0;i<q.length;i++) if (q[i]>st.scorte[i].rimasti)
+        return {ok:false, errore: st.scorte[i].rimasti===0 ? st.scorte[i].nome+' è esaurito' : st.scorte[i].nome+': ne restano solo '+st.scorte[i].rimasti};
+      demoState.vendite.push({id:Math.random().toString(36).slice(2,10),data:new Date().toISOString(),padrino:body.padrino,quantita:q,note:body.note,annullata:false});
+    } else if (body.azione==='annulla'){
+      const v = demoState.vendite.find(x=>x.id===body.id); if (v) v.annullata = true;
+    }
+    return {ok:true, stato:demoCompute()};
+  }
+  const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({...body, pin})});
+  return r.json();
+}
+
+/* ---------- avvio ---------- */
+async function carica(silenzioso){
+  try{
+    const res = await apiGet();
+    if (!res.ok){
+      if (/PIN/i.test(res.errore)){ store.del('pc_pin'); pin=''; mostraPin(res.errore); return; }
+      throw new Error(res.errore);
+    }
+    S = res.stato; mostraApp(); render();
+  }catch(e){ if(!silenzioso) toast('Connessione non riuscita, riprova', true); }
+}
+function mostraPin(msg){
+  $('app').classList.add('hidden'); $('pinCard').classList.remove('hidden');
+  if (msg && pin==='' && msg!=='PIN errato') {}
+  if (msg==='PIN errato') toast('PIN errato', true);
+}
+function mostraApp(){ $('pinCard').classList.add('hidden'); $('app').classList.remove('hidden'); }
+
+$('pinBtn').onclick = () => { pin = $('pin').value.trim(); if(!pin) return; store.set('pc_pin', pin); carica(); };
+$('pin').addEventListener('keydown', e=>{ if(e.key==='Enter') $('pinBtn').click(); });
+
+/* ---------- render ---------- */
+const eur = n => '€ ' + n.toLocaleString('it-IT');
+const pz = n => n + (n===1 ? ' panettone' : ' panettoni');
+
+function render(){
+  // select padrini
+  const sel = $('padrino'), cur = sel.value || store.get('pc_padrino') || '';
+  if (sel.options.length <= 1){
+    S.padrini.forEach(p=>{ const o=document.createElement('option'); o.value=o.textContent=p.nome; sel.appendChild(o); });
+  }
+  if (cur && S.padrini.some(p=>p.nome===cur)) sel.value = cur;
+
+  // gusti con stepper
+  const g = $('gusti'); g.innerHTML='';
+  S.scorte.forEach(s=>{
+    if (qta[s.id]===undefined) qta[s.id]=0;
+    if (qta[s.id]>s.rimasti) qta[s.id]=Math.max(0,s.rimasti);
+    const es = s.rimasti<=0;
+    const row = document.createElement('div');
+    row.className = 'gusto' + (es?' esaurito':'');
+    row.innerHTML = `<div><div class="nome">${s.nome}</div><div class="rim">${es?'Esaurito':'ne restano '+s.rimasti}</div></div>
+      <div class="step"><button aria-label="meno" data-id="${s.id}" data-d="-1" ${qta[s.id]<=0?'disabled':''}>−</button>
+      <span class="q">${qta[s.id]}</span>
+      <button aria-label="più" data-id="${s.id}" data-d="1" ${(es||qta[s.id]>=s.rimasti)?'disabled':''}>+</button></div>`;
+    g.appendChild(row);
+  });
+  g.querySelectorAll('button').forEach(b=>b.onclick=()=>{ qta[b.dataset.id]+=Number(b.dataset.d); resetConferma(); render(); });
+
+  const n = Object.values(qta).reduce((a,b)=>a+b,0);
+  $('totPz').textContent = pz(n);
+  $('totEur').textContent = eur(n*S.prezzo);
+  $('vendiBtn').disabled = busy || !n || !sel.value || !S.aperte;
+  $('chiuso').classList.toggle('hidden', S.aperte);
+
+  // scorte
+  const totI = S.scorte.reduce((a,s)=>a+s.iniziali,0), totV = S.scorte.reduce((a,s)=>a+s.venduti,0);
+  $('bigVend').textContent = totV; $('bigRim').textContent = totI-totV; $('bigEur').textContent = eur(totV*S.prezzo);
+  $('scorte').innerHTML = S.scorte.map(s=>{
+    const p = s.iniziali ? Math.max(0,s.rimasti)/s.iniziali*100 : 0;
+    const cls = s.rimasti<=0 ? 'zero' : (p<20 ? 'basso' : '');
+    return `<div class="sc-row"><div class="top"><span>${s.nome}</span><span>${Math.max(0,s.rimasti)} su ${s.iniziali}</span></div>
+      <div class="bar ${cls}"><i style="width:${p}%"></i></div></div>`;
+  }).join('');
+
+  // classifica
+  const me = sel.value;
+  $('classifica').innerHTML = [...S.padrini].sort((a,b)=>b.pezzi-a.pezzi).map(p=>
+    `<tr class="${p.nome===me?'me':''}"><td>${p.nome}</td><td class="n">${p.pezzi}</td>
+     <td class="n">${p.pezzi?(p.bonifico?'<span class="ok">✓ versato</span>':'<span class="no">'+eur(p.pezzi*S.prezzo)+'</span>'):''}</td></tr>`).join('');
+
+  // mie vendite
+  $('mieTit').textContent = me ? 'Vendite di ' + me : 'Le mie vendite';
+  if (!me){ $('mie').innerHTML = '<p class="vuoto">Scegli il tuo nome in alto per vedere le tue vendite.</p>'; return; }
+  const mie = S.vendite.filter(v=>v.padrino===me);
+  if (!mie.length){ $('mie').innerHTML = '<p class="vuoto">Ancora nessuna vendita. Forza! 💪</p>'; return; }
+  $('mie').innerHTML = mie.map(v=>{
+    const items = v.quantita.map((x,i)=>x?`${S.gusti[i].nome} ×${x}`:'').filter(Boolean).join(', ');
+    const d = new Date(v.data);
+    const ds = isNaN(d) ? '' : d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' ore '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="vend ${v.annullata?'ann':''}"><div><div class="d">${ds}${v.annullata?' · annullata':''}</div>
+      <div class="it">${items}</div>${v.note?`<div class="nt">${esc(v.note)}</div>`:''}</div>
+      ${v.annullata?'':`<button data-id="${v.id}">Annulla</button>`}</div>`;
+  }).join('');
+  $('mie').querySelectorAll('button').forEach(b=>b.onclick=()=>annulla(b));
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- azioni ---------- */
+$('padrino').onchange = () => { store.set('pc_padrino', $('padrino').value); resetConferma(); render(); };
+
+let attesaConferma = false;
+function resetConferma(){ attesaConferma=false; $('vendiBtn').textContent='Registra vendita'; $('vendiBtn').classList.remove('conf'); }
+
+$('vendiBtn').onclick = async () => {
+  const n = Object.values(qta).reduce((a,b)=>a+b,0);
+  if (!attesaConferma){
+    attesaConferma = true;
+    $('vendiBtn').textContent = `Confermi ${pz(n)} · ${eur(n*S.prezzo)}?`;
+    $('vendiBtn').classList.add('conf');
+    return;
+  }
+  busy = true; $('vendiBtn').disabled = true; $('vendiBtn').textContent = 'Salvataggio…';
+  try{
+    const res = await apiPost({azione:'vendi', padrino:$('padrino').value, quantita:qta, note:$('note').value.trim()});
+    if (!res.ok){ toast(res.errore, true); if (res.stato) S = res.stato; else await carica(true); }
+    else { S = res.stato; qta = {}; $('note').value=''; toast('Vendita registrata! Grazie 🙏'); }
+  }catch(e){ toast('Connessione non riuscita, riprova', true); }
+  busy = false; resetConferma(); render();
+};
+
+async function annulla(b){
+  if (!b.classList.contains('conf')){ b.classList.add('conf'); b.textContent='Sicuro?'; setTimeout(()=>{ if(b.isConnected){ b.classList.remove('conf'); b.textContent='Annulla'; } },4000); return; }
+  b.disabled = true; b.textContent = '…';
+  try{
+    const res = await apiPost({azione:'annulla', id:b.dataset.id, padrino:$('padrino').value});
+    if (!res.ok) toast(res.errore, true); else { S = res.stato; toast('Vendita annullata'); }
+  }catch(e){ toast('Connessione non riuscita, riprova', true); }
+  render();
+}
+
+$('refresh').onclick = () => carica();
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && S) carica(true); });
+
+let tT;
+function toast(msg, err){ const t=$('toast'); t.textContent=msg; t.className='show'+(err?' err':''); clearTimeout(tT); tT=setTimeout(()=>t.className=err?'err':'',2800); }
+
+/* ---------- start ---------- */
+if (DEMO){ $('demo').classList.remove('hidden'); carica(); }
+else if (pin) carica();
+else mostraPin();
+</script>
+</body>
+</html>

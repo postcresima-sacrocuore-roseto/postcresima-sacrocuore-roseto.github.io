@@ -1,0 +1,270 @@
+/**
+ * PANETTONI POST CRESIMA 2026
+ * Backend su Google Sheet per la pagina dei padrini.
+ *
+ * Primo avvio: esegui una volta la funzione "setup" dall'editor.
+ * Crea i fogli Vendite, Scorte, Padrini e Config se non esistono
+ * (quelli già presenti non vengono toccati).
+ */
+
+const GUSTI = [
+  { id: 'mandorlato', nome: 'Mandorlato',        iniziali: 36 },
+  { id: 'bosco',      nome: 'Frutti di bosco',   iniziali: 48 },
+  { id: 'cioccolati', nome: '3 cioccolati',      iniziali: 68 },
+  { id: 'pera',       nome: 'Pera e cioccolato', iniziali: 48 },
+];
+
+const PADRINI = [
+  'Debora e Matteo',
+  'Italo e Sara',
+  'Andrea e Maria',
+  'Beatrice e Andrea',
+  'Alex ed Elisa',
+  'Laura e Alfonso',
+  'Simone e Chiara',
+  'Melania e Vincenzo',
+  'Antonio e Sara',
+];
+
+const PREZZO_DEFAULT = 20;
+const PIN_DEFAULT = 'CAMBIAMI';
+
+// Colonne del foglio Vendite (1 = A)
+const COL = { ID: 1, DATA: 2, PADRINO: 3, GUSTO1: 4, PEZZI: 8, IMPORTO: 9, NOTE: 10, STATO: 11 };
+
+/* ---------------------------------------------------------------- */
+/* SETUP                                                            */
+/* ---------------------------------------------------------------- */
+
+function setup() {
+  const ss = SpreadsheetApp.getActive();
+
+  // Config
+  let cfg = ss.getSheetByName('Config');
+  if (!cfg) {
+    cfg = ss.insertSheet('Config');
+    cfg.getRange('A1:B3').setValues([
+      ['PIN padrini', PIN_DEFAULT],
+      ['Prezzo per panettone (€)', PREZZO_DEFAULT],
+      ['Vendite aperte (SI/NO)', 'SI'],
+    ]);
+    cfg.getRange('A1:A3').setFontWeight('bold');
+    cfg.setColumnWidth(1, 220);
+  }
+
+  // Vendite
+  let v = ss.getSheetByName('Vendite');
+  if (!v) {
+    v = ss.insertSheet('Vendite');
+    const head = ['ID', 'Data e ora', 'Padrino']
+      .concat(GUSTI.map(g => g.nome))
+      .concat(['Pezzi', 'Importo €', 'Cliente / note', 'Stato']);
+    v.getRange(1, 1, 1, head.length).setValues([head])
+      .setFontWeight('bold').setBackground('#8B1E2D').setFontColor('#ffffff');
+    v.setFrozenRows(1);
+    v.getRange('B:B').setNumberFormat('dd/MM/yyyy HH:mm');
+    v.getRange('I:I').setNumberFormat('€ #,##0');
+    v.setColumnWidth(10, 220);
+  }
+
+  // Scorte
+  let s = ss.getSheetByName('Scorte');
+  if (!s) {
+    s = ss.insertSheet('Scorte');
+    s.getRange('A1:D1').setValues([['Gusto', 'Iniziali', 'Venduti', 'Rimasti']])
+      .setFontWeight('bold').setBackground('#8B1E2D').setFontColor('#ffffff');
+    GUSTI.forEach((g, i) => {
+      const r = i + 2;
+      const colLetter = String.fromCharCode(64 + COL.GUSTO1 + i); // D, E, F, G
+      s.getRange(r, 1, 1, 2).setValues([[g.nome, g.iniziali]]);
+      s.getRange(r, 3).setFormula(`=SUMIFS(Vendite!${colLetter}:${colLetter},Vendite!K:K,"<>annullata")`);
+      s.getRange(r, 4).setFormula(`=B${r}-C${r}`);
+    });
+    const t = GUSTI.length + 2;
+    s.getRange(t, 1).setValue('TOTALE').setFontWeight('bold');
+    s.getRange(t, 2).setFormula(`=SUM(B2:B${t - 1})`);
+    s.getRange(t, 3).setFormula(`=SUM(C2:C${t - 1})`);
+    s.getRange(t, 4).setFormula(`=SUM(D2:D${t - 1})`);
+    s.getRange(t, 1, 1, 4).setFontWeight('bold');
+    s.setColumnWidth(1, 180);
+  }
+
+  // Padrini
+  let p = ss.getSheetByName('Padrini');
+  if (!p) {
+    p = ss.insertSheet('Padrini');
+    p.getRange('A1:F1').setValues([['Padrino', 'Pezzi venduti', 'Da versare €', 'Bonifico fatto', 'Data bonifico', 'Note']])
+      .setFontWeight('bold').setBackground('#8B1E2D').setFontColor('#ffffff');
+    PADRINI.forEach((nome, i) => {
+      const r = i + 2;
+      p.getRange(r, 1).setValue(nome);
+      p.getRange(r, 2).setFormula(`=SUMIFS(Vendite!H:H,Vendite!C:C,A${r},Vendite!K:K,"<>annullata")`);
+      p.getRange(r, 3).setFormula(`=B${r}*Config!$B$2`);
+    });
+    const last = PADRINI.length + 1;
+    p.getRange(2, 4, PADRINI.length, 1).insertCheckboxes();
+    p.getRange(2, 3, PADRINI.length, 1).setNumberFormat('€ #,##0');
+    p.getRange(2, 5, PADRINI.length, 1).setNumberFormat('dd/MM/yyyy');
+    const t = last + 1;
+    p.getRange(t, 1).setValue('TOTALE');
+    p.getRange(t, 2).setFormula(`=SUM(B2:B${last})`);
+    p.getRange(t, 3).setFormula(`=SUM(C2:C${last})`).setNumberFormat('€ #,##0');
+    p.getRange(t, 4).setFormula(`=SUMIF(D2:D${last},TRUE,C2:C${last})`).setNumberFormat('"versati " € #,##0');
+    p.getRange(t, 1, 1, 4).setFontWeight('bold');
+    p.setColumnWidth(1, 180);
+  }
+
+  // Elimina il "Foglio1" vuoto creato di default, se c'è ed è vuoto
+  const def = ss.getSheetByName('Foglio1') || ss.getSheetByName('Sheet1');
+  if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
+}
+
+/* ---------------------------------------------------------------- */
+/* API                                                              */
+/* ---------------------------------------------------------------- */
+
+function doGet(e) {
+  try {
+    const pin = (e && e.parameter && e.parameter.pin) || '';
+    checkPin_(pin);
+    return json_({ ok: true, stato: stato_() });
+  } catch (err) {
+    return json_({ ok: false, errore: err.message });
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    const body = JSON.parse(e.postData.contents || '{}');
+    checkPin_(body.pin);
+    lock.waitLock(15000);
+
+    if (body.azione === 'vendi') vendi_(body);
+    else if (body.azione === 'annulla') annulla_(body);
+    else throw new Error('Azione non valida');
+
+    SpreadsheetApp.flush();
+    return json_({ ok: true, stato: stato_() });
+  } catch (err) {
+    return json_({ ok: false, errore: err.message });
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+/* ---------------------------------------------------------------- */
+
+function vendi_(b) {
+  const cfg = config_();
+  if (String(cfg.aperte).toUpperCase() !== 'SI') throw new Error('Le vendite sono chiuse');
+  if (PADRINI.indexOf(b.padrino) < 0) throw new Error('Padrino non riconosciuto');
+
+  const q = GUSTI.map(g => Math.max(0, parseInt((b.quantita || {})[g.id], 10) || 0));
+  const pezzi = q.reduce((a, n) => a + n, 0);
+  if (pezzi === 0) throw new Error('Nessun panettone selezionato');
+  if (pezzi > 50) throw new Error('Quantità troppo alta, controlla');
+
+  const st = stato_();
+  GUSTI.forEach((g, i) => {
+    const rim = st.scorte[i].rimasti;
+    if (q[i] > rim) {
+      throw new Error(rim === 0
+        ? `${g.nome} è esaurito`
+        : `${g.nome}: ne restano solo ${rim}`);
+    }
+  });
+
+  const note = String(b.note || '').slice(0, 200);
+  const id = Utilities.getUuid().slice(0, 8);
+  const row = [id, new Date(), b.padrino].concat(q).concat([pezzi, pezzi * cfg.prezzo, note, '']);
+  SpreadsheetApp.getActive().getSheetByName('Vendite').appendRow(row);
+}
+
+function annulla_(b) {
+  const sh = SpreadsheetApp.getActive().getSheetByName('Vendite');
+  const n = sh.getLastRow() - 1;
+  if (n < 1) throw new Error('Vendita non trovata');
+  const ids = sh.getRange(2, COL.ID, n, 1).getValues();
+  for (let i = 0; i < n; i++) {
+    if (String(ids[i][0]) === String(b.id)) {
+      const r = i + 2;
+      const padrino = sh.getRange(r, COL.PADRINO).getValue();
+      if (padrino !== b.padrino) throw new Error('Puoi annullare solo le tue vendite');
+      sh.getRange(r, COL.STATO).setValue('annullata');
+      sh.getRange(r, 1, 1, COL.STATO).setFontColor('#999999').setFontLine('line-through');
+      return;
+    }
+  }
+  throw new Error('Vendita non trovata');
+}
+
+function stato_() {
+  const ss = SpreadsheetApp.getActive();
+  const cfg = config_();
+
+  // Scorte iniziali dal foglio Scorte (modificabili a mano)
+  const sc = ss.getSheetByName('Scorte').getRange(2, 1, GUSTI.length, 2).getValues();
+  const venduti = GUSTI.map(() => 0);
+  const perPadrino = {};
+  PADRINI.forEach(p => perPadrino[p] = 0);
+  const vendite = [];
+
+  const sh = ss.getSheetByName('Vendite');
+  const n = sh.getLastRow() - 1;
+  if (n > 0) {
+    const rows = sh.getRange(2, 1, n, COL.STATO).getValues();
+    rows.forEach(r => {
+      const annullata = String(r[COL.STATO - 1]) === 'annullata';
+      const q = GUSTI.map((g, i) => Number(r[COL.GUSTO1 - 1 + i]) || 0);
+      if (!annullata) {
+        q.forEach((x, i) => venduti[i] += x);
+        const pz = q.reduce((a, x) => a + x, 0);
+        if (perPadrino[r[2]] === undefined) perPadrino[r[2]] = 0;
+        perPadrino[r[2]] += pz;
+      }
+      vendite.push({
+        id: String(r[0]),
+        data: r[1] instanceof Date ? r[1].toISOString() : String(r[1]),
+        padrino: r[2],
+        quantita: q,
+        note: r[COL.NOTE - 1],
+        annullata: annullata,
+      });
+    });
+  }
+
+  // Bonifici dal foglio Padrini
+  const bon = {};
+  const ps = ss.getSheetByName('Padrini');
+  ps.getRange(2, 1, PADRINI.length, 4).getValues().forEach(r => bon[r[0]] = r[3] === true);
+
+  return {
+    prezzo: cfg.prezzo,
+    aperte: String(cfg.aperte).toUpperCase() === 'SI',
+    gusti: GUSTI.map(g => ({ id: g.id, nome: g.nome })),
+    scorte: GUSTI.map((g, i) => {
+      const iniz = Number(sc[i][1]) || 0;
+      return { id: g.id, nome: g.nome, iniziali: iniz, venduti: venduti[i], rimasti: iniz - venduti[i] };
+    }),
+    padrini: PADRINI.map(p => ({ nome: p, pezzi: perPadrino[p] || 0, bonifico: !!bon[p] })),
+    vendite: vendite.slice(-150).reverse(),
+    aggiornato: new Date().toISOString(),
+  };
+}
+
+function config_() {
+  const v = SpreadsheetApp.getActive().getSheetByName('Config').getRange('B1:B3').getValues();
+  return { pin: String(v[0][0]), prezzo: Number(v[1][0]) || PREZZO_DEFAULT, aperte: v[2][0] };
+}
+
+function checkPin_(pin) {
+  const cfg = config_();
+  if (cfg.pin === PIN_DEFAULT) throw new Error('PIN non ancora impostato nel foglio Config');
+  if (String(pin || '').trim() !== cfg.pin.trim()) throw new Error('PIN errato');
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
