@@ -346,7 +346,7 @@ function render(){
   $('chiScelto').classList.toggle('hidden', !scelto);
   $('chiScegli').classList.toggle('hidden', !!scelto);
   $('chiNome').textContent = sel.value;
-  $('chiGriglia').innerHTML = S.padrini.map(p=>`<button type="button" class="${p.nome===sel.value?'on':''}" data-n="${esc(p.nome)}">${esc(p.nome)}</button>`).join('');
+  $('chiGriglia').innerHTML = [...S.padrini].sort((x,y)=>x.nome.localeCompare(y.nome,'it')).map(p=>`<button type="button" class="${p.nome===sel.value?'on':''}" data-n="${esc(p.nome)}">${esc(p.nome)}</button>`).join('');
   $('chiGriglia').querySelectorAll('button').forEach(b=>b.onclick=()=>{ sel.value=b.dataset.n; scegliAperto=false; sel.onchange(); });
 
   // obiettivo
