@@ -20,16 +20,24 @@ const GUSTI = [
 ];
 
 const PADRINI = [
-  'Debora e Matteo',
+  'Matteo e Debora',
   'Italo e Sara',
   'Andrea e Maria',
-  'Beatrice e Andrea',
+  'Andrea e Beatrice',
   'Alex ed Elisa',
-  'Laura e Alfonso',
+  'Alfonso e Laura',
   'Simone e Chiara',
-  'Melania e Vincenzo',
+  'Vincenzo e Melania',
   'Antonio e Sara',
 ];
+
+// Vecchi nomi (versione 1) da convertire con la funzione rinominaPadrini
+const NOMI_VECCHI = {
+  'Debora e Matteo': 'Matteo e Debora',
+  'Beatrice e Andrea': 'Andrea e Beatrice',
+  'Laura e Alfonso': 'Alfonso e Laura',
+  'Melania e Vincenzo': 'Vincenzo e Melania',
+};
 
 const PREZZO_DEFAULT = 20;
 const PIN_DEFAULT = 'CAMBIAMI';
@@ -148,6 +156,24 @@ function riparaFormule() {
   p.getRange(tp, 2).setFormula(`=SUM(B2:B${last})`);
   p.getRange(tp, 3).setFormula(`=SUM(C2:C${last})`);
   p.getRange(tp, 4).setFormula(f(`=SUMIF(D2:D${last},1=1,C2:C${last})`));
+}
+
+/**
+ * Aggiorna i nomi dei padrini nei fogli Padrini e Vendite
+ * (vecchio ordine "lei e lui" -> nuovo ordine "lui e lei").
+ * Si può eseguire più volte senza problemi.
+ */
+function rinominaPadrini() {
+  const ss = SpreadsheetApp.getActive();
+  const p = ss.getSheetByName('Padrini');
+  p.getRange(2, 1, PADRINI.length, 1).setValues(PADRINI.map(n => [n]));
+
+  const v = ss.getSheetByName('Vendite');
+  const n = v.getLastRow() - 1;
+  if (n > 0) {
+    const r = v.getRange(2, COL.PADRINO, n, 1);
+    r.setValues(r.getValues().map(x => [NOMI_VECCHI[x[0]] || x[0]]));
+  }
 }
 
 /** Prova una formula con la virgola: se dà errore, il foglio vuole il punto e virgola. */

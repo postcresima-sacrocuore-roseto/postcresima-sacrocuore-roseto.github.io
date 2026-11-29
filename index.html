@@ -3,37 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#8B1E2D">
-<title>Padrini Post Cresima · Sacro Cuore Roseto</title>
+<meta name="theme-color" content="#FBF7F2">
+<title>Post Cresima · Parrocchia Sacro Cuore, Roseto degli Abruzzi</title>
+<meta name="description" content="Il gruppo Post Cresima della Parrocchia Sacro Cuore di Roseto degli Abruzzi: iniziative, campagne e strumenti dei padrini.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--bordeaux:#8B1E2D;--oro:#B8904A;--crema:#FBF7F2;--testo:#2b2224;--grigio:#7a6f70}
+  :root{
+    --bordeaux:#8B1E2D; --bordeaux-chiaro:#f6e8ea; --oro:#B8904A; --oro-chiaro:#f4ecdd; --crema:#FBF7F2;
+    --testo:#3a2a2d; --grigio:#8a7d7f; --linea:#efe5dc;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--crema);color:var(--testo)}
-  header{background:var(--bordeaux);color:#fff;padding:36px 20px 40px;text-align:center}
-  header h1{margin:0;font-size:1.6rem}
-  header p{margin:8px 0 0;opacity:.85;font-size:.95rem}
-  main{max-width:560px;margin:0 auto;padding:20px 14px 40px}
-  a.tool{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:18px;margin-top:14px;
-    text-decoration:none;color:inherit;box-shadow:0 1px 3px rgba(60,20,20,.08)}
-  a.tool .ico{font-size:2rem}
-  a.tool b{display:block;color:var(--bordeaux);font-size:1.05rem}
-  a.tool small{color:var(--grigio)}
-  a.tool .go{margin-left:auto;color:var(--oro);font-size:1.4rem}
-  footer{text-align:center;color:var(--grigio);font-size:.8rem;margin-top:28px}
+  html,body{margin:0}
+  body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--crema);color:var(--testo);
+    -webkit-font-smoothing:antialiased;padding-bottom:40px}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px}
+
+  header{text-align:center;padding:40px 16px 10px;padding-top:max(40px,env(safe-area-inset-top))}
+  header svg.logo{width:84px;height:76px}
+  header h1{font-family:"Dancing Script",cursive;font-weight:700;color:var(--bordeaux);font-size:3rem;line-height:1;margin:8px 0 6px}
+  header .sub{font-size:.95rem;color:var(--testo);margin:0;font-weight:600}
+  header .citta{font-size:.82rem;color:var(--grigio);margin:2px 0 0}
+  .nastro{height:6px;max-width:180px;margin:18px auto 0;border-radius:3px;background:linear-gradient(90deg,transparent,var(--bordeaux) 25%,var(--bordeaux) 75%,transparent)}
+
+  .intro{text-align:center;font-size:.98rem;line-height:1.55;margin:22px 8px 6px;color:var(--testo)}
+  .intro em{font-family:"Dancing Script",cursive;font-style:normal;font-size:1.35rem;color:var(--bordeaux)}
+
+  h2.sez{font-family:"Dancing Script",cursive;font-size:1.9rem;color:var(--bordeaux);margin:28px 4px 4px;font-weight:700;
+    display:flex;align-items:center;gap:10px}
+  h2.sez::after{content:"";flex:1;height:1.5px;background:var(--linea)}
+
+  a.camp{display:block;position:relative;overflow:hidden;background:var(--bordeaux);color:#fff;text-decoration:none;border-radius:22px;
+    padding:22px 20px 20px;margin-top:12px;box-shadow:0 6px 20px rgba(139,30,45,.25)}
+  a.camp .tag{display:inline-block;background:rgba(255,255,255,.16);border-radius:20px;padding:3px 10px;font-size:.75rem;font-weight:700;letter-spacing:.3px}
+  a.camp h3{font-family:"Dancing Script",cursive;font-size:2.2rem;margin:10px 0 4px;line-height:1}
+  a.camp p{margin:0;font-size:.92rem;opacity:.9;max-width:78%}
+  a.camp .cta{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:#fff;color:var(--bordeaux);font-weight:800;
+    border-radius:14px;padding:11px 16px;font-size:.95rem}
+  a.camp svg.deco{position:absolute;right:-18px;top:14px;width:130px;height:130px;opacity:.16}
+  a.camp .stelle{position:absolute;right:18px;top:18px;color:#e8c27a;font-size:1.1rem;letter-spacing:6px}
+
+  .card{background:#fff;border-radius:20px;padding:18px;margin-top:12px;box-shadow:0 2px 10px rgba(90,30,40,.06)}
+  .card.next{display:flex;gap:14px;align-items:center;opacity:.75}
+  .card.next .ico{font-size:1.8rem}
+  .card.next b{display:block;color:var(--bordeaux)}
+  .card.next small{color:var(--grigio)}
+  .card.next .pill{margin-left:auto;font-size:.72rem;font-weight:700;color:var(--oro);background:var(--oro-chiaro);border-radius:20px;padding:4px 10px;white-space:nowrap}
+
+  .percorso{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .percorso div{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(90,30,40,.05)}
+  .percorso b{display:block;font-size:.95rem;color:var(--bordeaux);margin:4px 0 2px}
+  .percorso small{color:var(--grigio);font-size:.8rem;line-height:1.35;display:block}
+  .percorso span{font-size:1.4rem}
+
+  footer{text-align:center;color:var(--grigio);font-size:.8rem;margin-top:34px;padding:0 20px;line-height:1.5}
+  footer .fs{font-family:"Dancing Script",cursive;font-size:1.5rem;color:var(--bordeaux);display:block;margin-bottom:4px}
 </style>
 </head>
 <body>
+
 <header>
-  <h1>Padrini Post Cresima</h1>
-  <p>Parrocchia Sacro Cuore · Roseto degli Abruzzi</p>
+  <svg class="logo" viewBox="0 0 64 58" aria-hidden="true">
+    <path d="M30 52 C14 40 5 31 5 20 C5 12 11 6 18.5 6 C24 6 28 9.5 30 14 C32 9.5 36 6 41.5 6 C49 6 55 12 55 20 C55 31 46 40 30 52Z"
+      fill="none" stroke="#8B1E2D" stroke-width="4.2" stroke-linejoin="round"/>
+    <path d="M30 44 C19 35 13 29 13 21.5 C13 16.5 16.5 13 21 13 C25 13 28 15.5 30 19 C32 15.5 35 13 39 13 C43.5 13 47 16.5 47 21.5 C47 29 41 35 30 44Z"
+      fill="none" stroke="#B8904A" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M56 1 L57.6 5.4 L62 7 L57.6 8.6 L56 13 L54.4 8.6 L50 7 L54.4 5.4Z" fill="#B8904A"/>
+  </svg>
+  <h1>Post Cresima</h1>
+  <p class="sub">Parrocchia Sacro Cuore</p>
+  <p class="citta">Roseto degli Abruzzi</p>
+  <div class="nastro"></div>
 </header>
-<main>
-  <a class="tool" href="panettoni/">
-    <span class="ico">🎄</span>
-    <span><b>Panettoni di Natale</b><small>Registra le vendite e guarda le scorte</small></span>
-    <span class="go">›</span>
+
+<div class="wrap">
+  <p class="intro">Un gruppo di ragazzi e ragazze che, dopo la Cresima, continua a camminare insieme
+    accompagnato dai propri padrini.<br><em>Crescere insieme, nella fede e nell'amicizia.</em></p>
+
+  <!-- NATALE 2026 -->
+  <h2 class="sez">Natale 2026</h2>
+  <a class="camp" href="panettoni/">
+    <svg class="deco" viewBox="0 0 64 58" aria-hidden="true">
+      <path d="M30 52 C14 40 5 31 5 20 C5 12 11 6 18.5 6 C24 6 28 9.5 30 14 C32 9.5 36 6 41.5 6 C49 6 55 12 55 20 C55 31 46 40 30 52Z"
+        fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    </svg>
+    <span class="stelle">✦ ✧</span>
+    <span class="tag">🎄 Campagna in corso</span>
+    <h3>Campagna Panettoni</h3>
+    <p>Panettoni artigianali per sostenere il campo estivo e il pellegrinaggio dei ragazzi.</p>
+    <span class="cta">Area padrini <span aria-hidden="true">›</span></span>
   </a>
-  <footer>Strumenti per organizzare le attività del gruppo 💪</footer>
-</main>
+
+  <!-- PERCORSO -->
+  <h2 class="sez">Il nostro percorso</h2>
+  <div class="percorso">
+    <div><span>📖</span><b>I Comandamenti</b><small>Un cammino di incontri sul Decalogo, tra Scrittura e confronto.</small></div>
+    <div><span>🙏</span><b>Preghiera</b><small>Celebrazioni e momenti di perdono insieme.</small></div>
+    <div><span>🍽️</span><b>Agape e cene</b><small>Stare a tavola insieme fa parte del cammino.</small></div>
+    <div><span>⛺</span><b>Campo estivo</b><small>L'esperienza più attesa dell'anno.</small></div>
+  </div>
+
+  <!-- PROSSIMAMENTE -->
+  <h2 class="sez">Prossimamente</h2>
+  <div class="card next">
+    <span class="ico">☀️</span>
+    <div><b>Estate 2027</b><small>Campo estivo e pellegrinaggio</small></div>
+    <span class="pill">in arrivo</span>
+  </div>
+
+  <footer><span class="fs">Santo Natale a tutti</span>Gruppo Post Cresima · Parrocchia Sacro Cuore<br>Roseto degli Abruzzi (TE)</footer>
+</div>
 </body>
 </html>
