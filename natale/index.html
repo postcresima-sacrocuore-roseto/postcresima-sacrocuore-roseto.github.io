@@ -131,7 +131,7 @@
   <div class="foto"><img src="panettone.jpg" alt="Panettone artigianale confezionato con fiocco rosso e bigliettino del Post Cresima" width="900" height="900"></div>
   <p id="invito" class="invito hidden">Prenota da <b id="invitoNome"></b></p>
   <div id="contatore" class="contatore hidden">
-    <div class="ct-num"><span><b id="ctPren">0</b> prenotati</span><span><b id="ctRim">0</b> ancora disponibili</span></div>
+    <div class="ct-num"><span><b id="ctPren">0</b> venduti</span><span><b id="ctRim">0</b> ancora disponibili</span></div>
     <div class="ct-bar"><i id="ctBar"></i></div>
   </div>
 
@@ -171,7 +171,7 @@
   <div class="passi">
     <div class="passo"><span class="n">1</span><span>Scegli gusti e quantità</span></div>
     <div class="passo"><span class="n">2</span><span id="passo2">Chiedi a un <b>padrino o una madrina</b> del Post Cresima, o a chi ti ha girato questo link</span></div>
-    <div class="passo"><span class="n">3</span><span>Il panettone ti verrà consegnato: lo paghi alla consegna</span></div>
+    <div class="passo"><span class="n">3</span><span>Il panettone ti verrà consegnato: lo pagherai alla consegna</span></div>
   </div>
   <p class="nota">Disponibilità limitata: <b>fino a esaurimento</b> dei panettoni</p>
   </div>
@@ -200,6 +200,7 @@
   const PREZZO = 20;
   const API_URL = 'https://script.google.com/macros/s/AKfycbzKOhl30gGu587lEOyErg8rxJHuChRQNSRqcaBhYWyMkAQ7WmYSbWkRdfnOVDscbBTs/exec';
   let DISP = null; // rimasti per gusto, dal foglio (solo numeri)
+  let VEND = null; // venduti per gusto
   const $ = id => document.getElementById(id);
   const chiave = (new URLSearchParams(location.search).get('p') || '').toLowerCase().trim();
   const P = PADRINI[chiave] || null;
@@ -212,11 +213,11 @@
     $('invito').classList.remove('hidden');
     $('prenota').classList.remove('hidden');
     $('generico').classList.add('hidden'); $('come').classList.add('hidden');
-    $('spiega').innerHTML = 'Scegli i gusti, scrivi il tuo nome e tocca il pulsante verde: la richiesta arriva su <b>WhatsApp</b> ' + ad + '<b>' + P.nome + '</b>, che ti confermano. Il panettone ti verrà consegnato e lo paghi alla consegna. <b>Fino a esaurimento.</b>';
+    $('spiega').innerHTML = 'Scegli i gusti, scrivi il tuo nome e tocca il pulsante verde: la richiesta arriva su <b>WhatsApp</b> ' + ad + '<b>' + P.nome + '</b>, che ti confermano. Il panettone ti verrà consegnato e lo pagherai alla consegna. <b>Fino a esaurimento.</b>';
     const pz = n => n + (n === 1 ? ' panettone' : ' panettoni');
     const render = () => {
       $('righe').innerHTML = GUSTI.map(g => `<div class="r ${DISP && DISP[g.id] === 0 ? 'esaurito' : ''}"><span class="dot" style="background:${g.col}"></span>
-        <span class="nm">${g.nome}${g.sub ? `<small>${g.sub}</small>` : ''}<small class="pr">${PREZZO} €${DISP && DISP[g.id] !== undefined ? (DISP[g.id] > 0 ? ` <small class="rim" style="display:inline">· ne restano ${DISP[g.id]}</small>` : ` <small class="esa" style="display:inline">· Esaurito</small>`) : ''}</small></span>
+        <span class="nm">${g.nome}${g.sub ? `<small>${g.sub}</small>` : ''}<small class="pr">${PREZZO} €${DISP && DISP[g.id] !== undefined ? (DISP[g.id] > 0 ? `</small><small class="rim">🔥 ${VEND[g.id]} venduti · ${DISP[g.id]} rimasti` : `</small><small class="esa">${VEND[g.id]} venduti · Esaurito`) : ''}</small></span>
         <span class="st"><button type="button" data-id="${g.id}" data-d="-1" ${q[g.id] ? '' : 'disabled'} aria-label="meno">−</button>
         <span class="q">${q[g.id]}</span><button type="button" class="piu" data-id="${g.id}" data-d="1" ${q[g.id] >= Math.min(20, DISP && DISP[g.id] !== undefined ? DISP[g.id] : 20) ? 'disabled' : ''} aria-label="più">+</button></span></div>`).join('');
       $('righe').querySelectorAll('button').forEach(b => b.onclick = () => { q[b.dataset.id] += Number(b.dataset.d); render(); });
@@ -243,7 +244,7 @@
       $('ctPren').textContent = x.prenotati; $('ctRim').textContent = Math.max(0, x.rimasti);
       $('contatore').classList.remove('hidden');
       requestAnimationFrame(() => $('ctBar').style.width = (x.totale ? Math.min(100, x.prenotati / x.totale * 100) : 0) + '%');
-      DISP = {}; x.scorte.forEach(s => DISP[s.id] = s.rimasti);
+      DISP = {}; VEND = {}; x.scorte.forEach(s => { DISP[s.id] = s.rimasti; VEND[s.id] = Math.max(0, s.iniziali - s.rimasti); });
       if (window.__render) window.__render();
     } catch (e) { /* senza contatore la pagina funziona lo stesso */ }
   })();
