@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF7F2">
+<title>Panettoni artigianali · Natale 2026 · Post Cresima Roseto</title>
+<meta name="description" content="Panettoni artigianali a 20 euro: con il tuo acquisto sostieni il campo estivo dei ragazzi del Post Cresima della Parrocchia Sacro Cuore di Roseto degli Abruzzi.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Post Cresima · Sacro Cuore Roseto">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="🎄 Panettoni artigianali · Natale 2026">
+<meta property="og:description" content="Un piccolo gesto, un grande assaggio, uno splendido ricordo. 4 gusti a 20 € per sostenere il campo estivo dei ragazzi del Post Cresima.">
+<meta property="og:url" content="https://postcresima-sacrocuore-roseto.github.io/natale/">
+<meta property="og:image" content="https://postcresima-sacrocuore-roseto.github.io/natale/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../panettoni/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bordeaux:#8B1E2D; --bordeaux-chiaro:#f6e8ea; --oro:#B8904A; --oro-chiaro:#f4ecdd; --crema:#FBF7F2;
+    --testo:#3a2a2d; --grigio:#8a7d7f; --linea:#efe5dc;
+    --g-mandorlato:#D2A86A; --g-bosco:#7B3F8C; --g-cioccolati:#5A3825; --g-pera:#7FA64B;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--crema);color:var(--testo);
+    -webkit-font-smoothing:antialiased;padding-bottom:40px}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+  body::before{content:"";position:absolute;left:0;right:0;top:0;height:125vw;max-height:1100px;z-index:-1;
+    background:linear-gradient(180deg,rgba(251,247,242,.25) 0%,rgba(251,247,242,.55) 50%,var(--crema) 100%),url(acquerello.jpg) top center/cover no-repeat}
+  header{text-align:center;padding:34px 16px 6px;padding-top:max(34px,env(safe-area-inset-top))}
+  h1,.motto{text-shadow:0 0 8px #fff,0 0 18px #fbf7f2}
+  header svg{width:70px;height:63px}
+  .tag{display:inline-block;background:var(--bordeaux);color:#fff;font-weight:800;font-size:.85rem;border-radius:20px;padding:5px 14px;margin-top:10px}
+  h1{font-family:"Dancing Script",cursive;font-weight:700;color:var(--bordeaux);font-size:3.1rem;line-height:1;margin:12px 0 8px}
+  .motto{font-family:"Dancing Script",cursive;font-size:1.45rem;color:var(--bordeaux);margin:0;line-height:1.25}
+  .motto span{color:var(--oro)}
+
+  .foto{margin:22px auto 0;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(90,30,40,.15);aspect-ratio:1/1;max-width:420px;border:6px solid #fff}
+  .foto img{width:100%;height:100%;object-fit:cover;display:block}
+
+  h2{font-family:"Dancing Script",cursive;font-size:2rem;color:var(--bordeaux);margin:34px 0 4px;font-weight:700;text-align:center}
+  .sub2{text-align:center;color:var(--grigio);margin:0 0 14px;font-size:.92rem}
+
+  .gusti{background:#fff;border-radius:22px;padding:6px 18px;box-shadow:0 2px 12px rgba(90,30,40,.06)}
+  .g{display:flex;align-items:center;gap:14px;padding:16px 0;border-top:1px dashed var(--linea)}
+  .g:first-child{border-top:0}
+  .dot{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 0 4px rgba(0,0,0,.04)}
+  .g b{display:block;font-size:1.05rem}
+  .g small{color:var(--grigio);font-size:.82rem}
+  .g .p{margin-left:auto;font-weight:800;font-size:1.25rem;color:var(--bordeaux);white-space:nowrap}
+
+  .perche{background:var(--bordeaux);color:#fff;border-radius:22px;padding:22px 20px;margin-top:22px;text-align:center;position:relative;overflow:hidden}
+  .perche p{margin:0;font-size:1.02rem;line-height:1.5}
+  .perche b{font-family:"Dancing Script",cursive;font-size:1.9rem;display:block;margin-bottom:6px;color:#f3dcae;font-weight:700}
+  .perche .icone{font-size:1.6rem;margin-top:12px;letter-spacing:10px}
+
+  .passi{display:grid;gap:10px;margin-top:4px}
+  .passo{display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 2px 10px rgba(90,30,40,.05)}
+  .passo .n{width:36px;height:36px;border-radius:50%;background:var(--oro-chiaro);color:var(--oro);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:1.1rem}
+  .passo span{font-size:.97rem}
+  .nota{text-align:center;font-size:.88rem;color:var(--grigio);margin:14px 0 0}
+  .nota b{color:var(--bordeaux)}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border:0;border-radius:16px;background:var(--bordeaux);color:#fff;
+    font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(139,30,45,.25);margin-top:24px;text-decoration:none}
+  .btn.wa{background:#1f9d55;box-shadow:0 4px 14px rgba(31,157,85,.25);margin-top:10px}
+
+  footer{text-align:center;color:var(--grigio);font-size:.8rem;margin-top:34px;line-height:1.6}
+  footer .fs{font-family:"Dancing Script",cursive;font-size:1.6rem;color:var(--bordeaux);display:block}
+  footer a{color:var(--grigio)}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--testo);color:#fff;padding:12px 18px;
+    border-radius:14px;font-size:.95rem;transition:transform .25s;z-index:20}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 64 58" aria-hidden="true">
+    <path d="M30 52 C14 40 5 31 5 20 C5 12 11 6 18.5 6 C24 6 28 9.5 30 14 C32 9.5 36 6 41.5 6 C49 6 55 12 55 20 C55 31 46 40 30 52Z"
+      fill="none" stroke="#8B1E2D" stroke-width="4.2" stroke-linejoin="round"/>
+    <path d="M30 44 C19 35 13 29 13 21.5 C13 16.5 16.5 13 21 13 C25 13 28 15.5 30 19 C32 15.5 35 13 39 13 C43.5 13 47 16.5 47 21.5 C47 29 41 35 30 44Z"
+      fill="none" stroke="#B8904A" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M56 1 L57.6 5.4 L62 7 L57.6 8.6 L56 13 L54.4 8.6 L50 7 L54.4 5.4Z" fill="#B8904A"/>
+  </svg>
+  <div><span class="tag">🎄 Natale 2026</span></div>
+  <h1>Panettoni artigianali</h1>
+  <p class="motto">Un piccolo gesto, un grande assaggio,<br><span>uno splendido ricordo.</span></p>
+</header>
+
+<div class="wrap">
+  <div class="foto"><img src="panettone.jpg" alt="Panettone artigianale confezionato con fiocco rosso e bigliettino del Post Cresima" width="900" height="900"></div>
+
+  <h2>Scegli il tuo gusto</h2>
+  <p class="sub2">Tutti a 20 € · confezionati con fiocco e bigliettino</p>
+  <div class="gusti">
+    <div class="g"><span class="dot" style="background:var(--g-mandorlato)"></span><div><b>Mandorlato</b><small>il classico con glassa alle mandorle</small></div><span class="p">20 €</span></div>
+    <div class="g"><span class="dot" style="background:var(--g-pera)"></span><div><b>Pera e cioccolato</b><small>morbido e profumato</small></div><span class="p">20 €</span></div>
+    <div class="g"><span class="dot" style="background:var(--g-bosco)"></span><div><b>Frutti di bosco</b><small>e cioccolato bianco</small></div><span class="p">20 €</span></div>
+    <div class="g"><span class="dot" style="background:var(--g-cioccolati)"></span><div><b>Ai tre cioccolati</b><small>per i più golosi</small></div><span class="p">20 €</span></div>
+  </div>
+
+  <div class="perche">
+    <b>Grazie!</b>
+    <p>Con questo panettone sostieni il <strong>campo estivo</strong> e il <strong>pellegrinaggio</strong> dei ragazzi e delle ragazze del gruppo Post Cresima della Parrocchia del Sacro Cuore di Roseto degli Abruzzi.</p>
+    <div class="icone">⛺ 🙏 ❤️</div>
+  </div>
+
+  <h2>Come prenotare</h2>
+  <div class="passi">
+    <div class="passo"><span class="n">1</span><span>Scegli gusti e quantità</span></div>
+    <div class="passo"><span class="n">2</span><span>Chiedi a un <b>padrino o una madrina</b> del Post Cresima, o a chi ti ha girato questo link</span></div>
+    <div class="passo"><span class="n">3</span><span>Ritira il tuo panettone e paga alla consegna</span></div>
+  </div>
+  <p class="nota">Disponibilità limitata: <b>fino a esaurimento</b> dei panettoni</p>
+
+  <button class="btn" id="condividi" type="button">❤️ Condividi con amici e parenti</button>
+  <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Invia su WhatsApp</a>
+
+  <footer><span class="fs">Santo Natale a tutti</span>
+    Gruppo Post Cresima · Parrocchia Sacro Cuore<br>Roseto degli Abruzzi (TE)<br>
+    <a href="../">postcresima-sacrocuore-roseto.github.io</a></footer>
+</div>
+<div id="toast"></div>
+<script>
+  const url = 'https://postcresima-sacrocuore-roseto.github.io/natale/';
+  const testo = '🎄 Panettoni artigianali del Post Cresima, 4 gusti a 20 €. Con il tuo acquisto sostieni il campo estivo dei ragazzi! ';
+  document.getElementById('wa').href = 'https://wa.me/?text=' + encodeURIComponent(testo + url);
+  const t = document.getElementById('toast');
+  document.getElementById('condividi').onclick = async () => {
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Panettoni artigianali · Post Cresima', text: testo, url }); return; }
+      await navigator.clipboard.writeText(testo + url);
+      t.textContent = 'Link copiato! Incollalo dove vuoi'; t.className = 'show'; setTimeout(() => t.className = '', 2500);
+    } catch (e) {}
+  };
+</script>
+</body>
+</html>
