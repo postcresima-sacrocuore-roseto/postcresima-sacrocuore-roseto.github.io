@@ -43,7 +43,7 @@ const PREZZO_DEFAULT = 20;
 const PIN_DEFAULT = 'CAMBIAMI';
 
 // Colonne del foglio Vendite (1 = A)
-const COL = { ID: 1, DATA: 2, PADRINO: 3, GUSTO1: 4, PEZZI: 8, IMPORTO: 9, NOTE: 10, STATO: 11, ANNULLATA_IL: 12, CONSEGNATA_IL: 13 };
+const COL = { ID: 1, DATA: 2, PADRINO: 3, GUSTO1: 4, PEZZI: 8, IMPORTO: 9, NOTE: 10, STATO: 11, ANNULLATA_IL: 12, CONSEGNATA_IL: 13, PRELEVATA_IL: 14 };
 
 /* ---------------------------------------------------------------- */
 /* SETUP                                                            */
@@ -71,13 +71,13 @@ function setup() {
     v = ss.insertSheet('Vendite');
     const head = ['ID', 'Data e ora', 'Padrino']
       .concat(GUSTI.map(g => g.nome))
-      .concat(['Pezzi', 'Importo €', 'Cliente', 'Stato', 'Annullata il', 'Consegnata il']);
+      .concat(['Pezzi', 'Importo €', 'Cliente', 'Stato', 'Annullata il', 'Consegnata il', 'Prelevata il']);
     v.getRange(1, 1, 1, head.length).setValues([head])
       .setFontWeight('bold').setBackground('#8B1E2D').setFontColor('#ffffff');
     v.setFrozenRows(1);
     v.getRange('B:B').setNumberFormat('dd/MM/yyyy HH:mm');
     v.getRange('I:I').setNumberFormat('€ #,##0');
-    v.getRange('L:M').setNumberFormat('dd/MM/yyyy HH:mm');
+    v.getRange('L:N').setNumberFormat('dd/MM/yyyy HH:mm');
     v.setColumnWidth(10, 220);
   }
 
@@ -194,6 +194,8 @@ function separatore_() {
 
 function doGet(e) {
   try {
+    // Lettura pubblica per la pagina /natale: solo numeri, nessun nome, nessun PIN
+    if (e && e.parameter && e.parameter.pubblico) return json_({ ok: true, pubblico: pubblico_() });
     const pin = (e && e.parameter && e.parameter.pin) || '';
     checkPin_(pin);
     return json_({ ok: true, stato: stato_() });
@@ -212,6 +214,7 @@ function doPost(e) {
     if (body.azione === 'vendi') vendi_(body);
     else if (body.azione === 'annulla') annulla_(body);
     else if (body.azione === 'consegna') consegna_(body);
+    else if (body.azione === 'preleva') preleva_(body);
     else throw new Error('Azione non valida');
 
     SpreadsheetApp.flush();
@@ -301,7 +304,7 @@ function consegna_(b) {
 
 /** Intestazioni delle colonne aggiunte dopo la prima versione. */
 function intestazioniExtra_(sh) {
-  [[COL.ANNULLATA_IL, 'Annullata il'], [COL.CONSEGNATA_IL, 'Consegnata il']].forEach(([c, t]) => {
+  [[COL.ANNULLATA_IL, 'Annullata il'], [COL.CONSEGNATA_IL, 'Consegnata il'], [COL.PRELEVATA_IL, 'Prelevata il']].forEach(([c, t]) => {
     const h = sh.getRange(1, c);
     if (!h.getValue()) h.setValue(t).setFontWeight('bold').setBackground('#8B1E2D').setFontColor('#ffffff');
   });
@@ -378,6 +381,40 @@ function aggiornaReport_() {
   rep.setFrozenRows(0);
 }
 
+/** Segna come prelevate (ritirate) più prenotazioni della stessa coppia. */
+function preleva_(b) {
+  const ids = (b.ids || []).map(String);
+  if (!ids.length) throw new Error('Niente da prelevare');
+  const sh = SpreadsheetApp.getActive().getSheetByName('Vendite');
+  const n = sh.getLastRow() - 1;
+  if (n < 1) throw new Error('Prenotazioni non trovate');
+  intestazioniExtra_(sh);
+  const dati = sh.getRange(2, 1, n, COL.PRELEVATA_IL).getValues();
+  const ora = new Date();
+  let fatti = 0;
+  dati.forEach((r, i) => {
+    if (ids.indexOf(String(r[COL.ID - 1])) < 0) return;
+    if (r[COL.PADRINO - 1] !== b.padrino) return;
+    if (String(r[COL.STATO - 1]) === 'annullata' || r[COL.PRELEVATA_IL - 1]) return;
+    sh.getRange(i + 2, COL.PRELEVATA_IL).setValue(ora).setNumberFormat('dd/MM/yyyy HH:mm');
+    fatti++;
+  });
+  if (!fatti) throw new Error('Niente da prelevare');
+}
+
+/** Dati pubblici: solo scorte e totali. */
+function pubblico_() {
+  const st = stato_();
+  const prenotati = st.scorte.reduce((a, x) => a + x.venduti, 0);
+  const totale = st.scorte.reduce((a, x) => a + x.iniziali, 0);
+  return {
+    prenotati: prenotati,
+    totale: totale,
+    rimasti: totale - prenotati,
+    scorte: st.scorte.map(x => ({ id: x.id, nome: x.nome, iniziali: x.iniziali, rimasti: Math.max(0, x.rimasti) })),
+  };
+}
+
 function stato_() {
   const ss = SpreadsheetApp.getActive();
   const cfg = config_();
@@ -401,7 +438,7 @@ function stato_() {
   const sh = ss.getSheetByName('Vendite');
   const n = sh.getLastRow() - 1;
   if (n > 0) {
-    const rows = sh.getRange(2, 1, n, COL.CONSEGNATA_IL).getValues();
+    const rows = sh.getRange(2, 1, n, COL.PRELEVATA_IL).getValues();
     rows.forEach(r => {
       const annullata = String(r[COL.STATO - 1]) === 'annullata';
       const pzRiga = GUSTI.reduce((a, g, i) => a + (Number(r[COL.GUSTO1 - 1 + i]) || 0), 0);
@@ -423,6 +460,7 @@ function stato_() {
         annullata: annullata,
         consegnata: r[COL.CONSEGNATA_IL - 1] instanceof Date,
         consegnataIl: r[COL.CONSEGNATA_IL - 1] instanceof Date ? r[COL.CONSEGNATA_IL - 1].toISOString() : '',
+        prelevata: r[COL.PRELEVATA_IL - 1] instanceof Date,
       });
     });
   }

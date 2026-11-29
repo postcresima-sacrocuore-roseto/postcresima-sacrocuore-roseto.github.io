@@ -76,6 +76,15 @@
 
   .invito{text-align:center;margin:18px 0 0;font-size:1.15rem;color:var(--testo)}
   .invito b{color:var(--bordeaux);font-weight:800}
+  .contatore{background:#fff;border-radius:18px;padding:14px 16px;margin-top:16px;box-shadow:0 2px 12px rgba(90,30,40,.07)}
+  .ct-num{display:flex;justify-content:space-between;font-size:.88rem;color:var(--grigio)}
+  .ct-num b{font-size:1.25rem;color:var(--bordeaux);font-weight:800}
+  .ct-num span:last-child b{color:var(--oro)}
+  .ct-bar{height:10px;background:var(--oro-chiaro);border-radius:6px;overflow:hidden;margin-top:8px}
+  .ct-bar i{display:block;height:100%;width:0;background:var(--bordeaux);border-radius:6px;transition:width .8s ease}
+  .r .nm small.rim{color:var(--grigio);font-weight:600}
+  .r .nm small.esa{color:#b3261e;font-weight:800}
+  .r.esaurito{opacity:.55}
   .spiega{background:var(--oro-chiaro);border-radius:16px;padding:12px 14px;margin-top:14px;font-size:.9rem;line-height:1.5;text-align:center}
   .spiega b{color:var(--bordeaux)}
   .r .nm small.pr{color:var(--bordeaux);font-weight:800}
@@ -121,6 +130,10 @@
 <div class="wrap">
   <div class="foto"><img src="panettone.jpg" alt="Panettone artigianale confezionato con fiocco rosso e bigliettino del Post Cresima" width="900" height="900"></div>
   <p id="invito" class="invito hidden">Prenota da <b id="invitoNome"></b></p>
+  <div id="contatore" class="contatore hidden">
+    <div class="ct-num"><span><b id="ctPren">0</b> prenotati</span><span><b id="ctRim">0</b> ancora disponibili</span></div>
+    <div class="ct-bar"><i id="ctBar"></i></div>
+  </div>
 
   <section id="prenota" class="prenota hidden">
     <h2 style="margin-top:0">Scegli il tuo gusto</h2>
@@ -185,6 +198,8 @@
     { id: 'cioccolati', nome: 'Ai tre cioccolati', col: 'var(--g-cioccolati)' },
   ];
   const PREZZO = 20;
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzKOhl30gGu587lEOyErg8rxJHuChRQNSRqcaBhYWyMkAQ7WmYSbWkRdfnOVDscbBTs/exec';
+  let DISP = null; // rimasti per gusto, dal foglio (solo numeri)
   const $ = id => document.getElementById(id);
   const chiave = (new URLSearchParams(location.search).get('p') || '').toLowerCase().trim();
   const P = PADRINI[chiave] || null;
@@ -200,10 +215,10 @@
     $('spiega').innerHTML = 'Scegli i gusti, scrivi il tuo nome e tocca il pulsante verde: la richiesta arriva su <b>WhatsApp</b> ' + ad + '<b>' + P.nome + '</b>, che ti confermano. Il panettone ti verrà consegnato e lo paghi alla consegna. <b>Fino a esaurimento.</b>';
     const pz = n => n + (n === 1 ? ' panettone' : ' panettoni');
     const render = () => {
-      $('righe').innerHTML = GUSTI.map(g => `<div class="r"><span class="dot" style="background:${g.col}"></span>
-        <span class="nm">${g.nome}${g.sub ? `<small>${g.sub}</small>` : ''}<small class="pr">${PREZZO} €</small></span>
+      $('righe').innerHTML = GUSTI.map(g => `<div class="r ${DISP && DISP[g.id] === 0 ? 'esaurito' : ''}"><span class="dot" style="background:${g.col}"></span>
+        <span class="nm">${g.nome}${g.sub ? `<small>${g.sub}</small>` : ''}<small class="pr">${PREZZO} €${DISP && DISP[g.id] !== undefined ? (DISP[g.id] > 0 ? ` <small class="rim" style="display:inline">· ne restano ${DISP[g.id]}</small>` : ` <small class="esa" style="display:inline">· Esaurito</small>`) : ''}</small></span>
         <span class="st"><button type="button" data-id="${g.id}" data-d="-1" ${q[g.id] ? '' : 'disabled'} aria-label="meno">−</button>
-        <span class="q">${q[g.id]}</span><button type="button" class="piu" data-id="${g.id}" data-d="1" ${q[g.id] >= 20 ? 'disabled' : ''} aria-label="più">+</button></span></div>`).join('');
+        <span class="q">${q[g.id]}</span><button type="button" class="piu" data-id="${g.id}" data-d="1" ${q[g.id] >= Math.min(20, DISP && DISP[g.id] !== undefined ? DISP[g.id] : 20) ? 'disabled' : ''} aria-label="più">+</button></span></div>`).join('');
       $('righe').querySelectorAll('button').forEach(b => b.onclick = () => { q[b.dataset.id] += Number(b.dataset.d); render(); });
       const n = Object.values(q).reduce((a, b) => a + b, 0), nome = $('nome').value.trim();
       $('totPz').textContent = pz(n); $('totEur').textContent = (n * PREZZO) + ' €';
@@ -215,7 +230,23 @@
     };
     $('nome').addEventListener('input', render);
     render();
+    window.__render = render;
   }
+
+  /* ---------- contatore pubblico (solo numeri) ---------- */
+  (async () => {
+    try {
+      const r = await fetch(API_URL + '?pubblico=1');
+      const d = await r.json();
+      if (!d.ok || !d.pubblico) return;
+      const x = d.pubblico;
+      $('ctPren').textContent = x.prenotati; $('ctRim').textContent = Math.max(0, x.rimasti);
+      $('contatore').classList.remove('hidden');
+      requestAnimationFrame(() => $('ctBar').style.width = (x.totale ? Math.min(100, x.prenotati / x.totale * 100) : 0) + '%');
+      DISP = {}; x.scorte.forEach(s => DISP[s.id] = s.rimasti);
+      if (window.__render) window.__render();
+    } catch (e) { /* senza contatore la pagina funziona lo stesso */ }
+  })();
 </script>
 </body>
 </html>

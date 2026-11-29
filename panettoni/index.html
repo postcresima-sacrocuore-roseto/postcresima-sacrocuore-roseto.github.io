@@ -164,6 +164,15 @@
   table.rep td.pr{color:var(--verde)} table.rep td.di{color:var(--rosso)} table.rep td.cu{color:var(--bordeaux);font-weight:800}
   table.rep td.zero{color:#cbbfc1;font-weight:400}
   table.rep tr.oggi td:first-child::after{content:" · oggi";color:var(--oro);font-size:.75rem}
+  .prelievo{background:var(--oro-chiaro);border-radius:16px;padding:14px;margin:8px 0 6px}
+  .prelievo h3{margin:0 0 8px;font-size:.95rem;color:var(--bordeaux);display:flex;justify-content:space-between;align-items:baseline}
+  .prelievo h3 small{font-size:.78rem;color:var(--grigio);font-weight:600}
+  .prelievo .pg{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:.95rem}
+  .prelievo .pg b{margin-left:auto;font-size:1.1rem;color:var(--testo)}
+  .prelievo button{width:100%;margin-top:10px;padding:12px;border:0;border-radius:14px;background:var(--oro);color:#fff;font:inherit;font-weight:800;font-size:.98rem;cursor:pointer}
+  .prelievo button.conf{background:var(--bordeaux)}
+  .prelievo.fatto{background:#eaf6ee;text-align:center;font-weight:700;color:var(--verde);font-size:.92rem}
+  .chip.prel{background:#fff3dc;color:#8a6420;font-weight:700}
   .mie-conta{display:flex;gap:8px;margin:4px 0 6px}
   .mie-conta span{flex:1;text-align:center;border-radius:12px;padding:8px;font-size:.8rem;font-weight:700;background:var(--crema);color:var(--grigio)}
   .mie-conta span b{display:block;font-size:1.25rem;color:var(--bordeaux)}
@@ -307,6 +316,7 @@
       <h2 id="mieTit">Gestisci le tue prenotazioni</h2>
       <p class="vuoto" style="margin:-6px 0 8px;font-size:.82rem">Tocca <b>✓ Consegnata</b> quando lo consegni. Se qualcuno disdice, tocca <b>Elimina</b>: il panettone torna disponibile.</p>
       <div id="mieConta" class="mie-conta hidden"></div>
+      <div id="prelievo" class="prelievo hidden"></div>
       <div id="mie"><p class="vuoto">Scegli il tuo nome in alto per vedere le tue prenotazioni.</p></div>
     </section>
 
@@ -405,6 +415,9 @@ async function apiPost(body){
       demoState.vendite.push({id:Math.random().toString(36).slice(2,10),data:new Date().toISOString(),padrino:body.padrino,quantita:q,note:body.cliente,annullata:false});
     } else if (body.azione==='annulla'){
       const v = demoState.vendite.find(x=>x.id===body.id); if (v){ v.annullata = true; v.annullataIl = new Date().toISOString(); }
+    }
+    else if (body.azione==='preleva'){
+      demoState.vendite.forEach(v=>{ if (body.ids.includes(v.id)){ v.prelevata = true; v.prelevataIl = new Date().toISOString(); } });
     }
     else if (body.azione==='consegna'){
       const v = demoState.vendite.find(x=>x.id===body.id); if (v){ v.consegnata = !body.togli; v.consegnataIl = body.togli ? '' : new Date().toISOString(); }
@@ -531,6 +544,21 @@ function render(){
   const pzOf = v => v.quantita.reduce((a,b)=>a+b,0);
   $('mieConta').classList.toggle('hidden', !mie.length);
   $('mieConta').innerHTML = `<span><b>${daCons.reduce((a,v)=>a+pzOf(v),0)}</b>da consegnare</span><span class="ok"><b>${cons.reduce((a,v)=>a+pzOf(v),0)}</b>consegnati</span>`;
+  // riepilogo da prelevare (prenotazioni attive non ancora prelevate né consegnate)
+  const daPrel = mie.filter(v=>!v.annullata && !v.consegnata && !v.prelevata);
+  const totG = S.gusti.map((g,i)=>daPrel.reduce((a,v)=>a+(v.quantita[i]||0),0));
+  const totPrel = totG.reduce((a,b)=>a+b,0);
+  const P = $('prelievo');
+  P.classList.toggle('hidden', !mie.some(v=>!v.annullata));
+  if (totPrel){
+    P.className = 'prelievo';
+    P.innerHTML = `<h3>📦 Da prelevare <small>${pz(totPrel)}</small></h3>`
+      + S.gusti.map((g,i)=>totG[i]?`<div class="pg">${dot(g.id)}${g.nome}<b>${totG[i]}</b></div>`:'').join('')
+      + `<button type="button" id="btnPrel">✓ Prelevati</button>`;
+    $('btnPrel').onclick = () => preleva($('btnPrel'), daPrel.map(v=>v.id), totPrel);
+  } else if (!P.classList.contains('hidden')){
+    P.className = 'prelievo fatto'; P.innerHTML = '📦 Tutto prelevato, niente da ritirare';
+  }
   if (!mie.length){ $('mie').innerHTML = '<p class="vuoto">Ancora nessuna prenotazione. Forza! 💪</p>'; return; }
   const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' ore '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}); };
   const riga = v => {
@@ -539,8 +567,9 @@ function render(){
     if (v.annullata) info += ' · eliminata';
     else if (v.consegnata){ info = `<span class="okc">Consegnata il ${fmt(v.consegnataIl)}</span>`; az = `<button class="link" data-a="togli" data-id="${v.id}">annulla consegna</button>`; }
     else az = `<button class="cons" data-a="consegna" data-id="${v.id}">✓ Consegnata</button><button data-a="elimina" data-id="${v.id}">Elimina</button>`;
+    const prelTag = (!v.annullata && !v.consegnata && v.prelevata) ? '<span class="chip prel">📦 prelevato</span>' : '';
     return `<div class="vend ${v.annullata?'ann':''} ${v.consegnata&&!v.annullata?'consegnata':''}"><div><div class="d">${info}</div>
-      ${v.note?`<div class="cl">${esc(v.note)}</div>`:''}<div class="it">${items}</div></div>
+      ${v.note?`<div class="cl">${esc(v.note)}</div>`:''}<div class="it">${items}${prelTag}</div></div>
       ${az?`<div class="az">${az}</div>`:''}</div>`;
   };
   $('mie').innerHTML = (daCons.length ? daCons.map(riga).join('') : '<p class="vuoto" style="padding:8px 0">Tutto consegnato! 🎉</p>')
@@ -584,6 +613,16 @@ async function annulla(b){
   try{
     const res = await apiPost({azione:'annulla', id:b.dataset.id, padrino:$('padrino').value});
     if (!res.ok) toast(res.errore, true); else { S = res.stato; toast('Prenotazione eliminata, il panettone torna disponibile'); }
+  }catch(e){ toast('Connessione non riuscita, riprova', true); }
+  render();
+}
+
+async function preleva(b, ids, n){
+  if (!b.classList.contains('conf')){ b.classList.add('conf'); b.textContent = `Confermi di aver ritirato ${pz(n)}?`; setTimeout(()=>{ if(b.isConnected){ b.classList.remove('conf'); b.textContent='✓ Prelevati'; } },4000); return; }
+  b.disabled = true; b.textContent = 'Salvataggio…';
+  try{
+    const res = await apiPost({azione:'preleva', ids, padrino:$('padrino').value});
+    if (!res.ok){ toast(res.errore, true); } else { S = res.stato; toast(pz(n) + ' segnati come prelevati 📦'); }
   }catch(e){ toast('Connessione non riuscita, riprova', true); }
   render();
 }
