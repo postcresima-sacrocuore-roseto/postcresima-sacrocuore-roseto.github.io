@@ -55,6 +55,13 @@
     background-repeat:no-repeat;background-position:right 14px center}
   select:focus,input:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 3px var(--oro-chiaro)}
 
+  .chi-griglia{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+  .chi-griglia button{font:inherit;font-size:.92rem;font-weight:700;color:var(--testo);background:var(--crema);border:1.5px solid var(--linea);
+    border-radius:14px;padding:12px 8px;cursor:pointer;touch-action:manipulation;line-height:1.2}
+  .chi-griglia button.on{background:var(--bordeaux);border-color:var(--bordeaux);color:#fff}
+  .chi-scelto{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bordeaux-chiaro);border-radius:14px;padding:12px 14px;margin-bottom:4px}
+  .chi-scelto b{color:var(--bordeaux)}
+  .chi-scelto button{font:inherit;font-size:.85rem;font-weight:700;color:var(--bordeaux);background:#fff;border:0;border-radius:10px;padding:7px 12px;cursor:pointer}
   .gusto{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--linea)}
   .gusto:first-of-type{border-top:0}
   .gusto .l{display:flex;align-items:center;gap:12px}
@@ -184,8 +191,9 @@
     <!-- NUOVA VENDITA -->
     <section class="card">
       <h2>Nuova vendita</h2>
-      <label class="lbl" for="padrino">Chi sei?</label>
-      <select id="padrino"><option value="">Scegli il tuo nome…</option></select>
+      <select id="padrino" class="hidden" aria-hidden="true"><option value=""></option></select>
+      <div id="chiScelto" class="chi-scelto hidden"><span>Sei <b id="chiNome"></b></span><button type="button" id="chiCambia">cambia</button></div>
+      <div id="chiScegli"><label class="lbl">Chi sei? Tocca il tuo nome</label><div id="chiGriglia" class="chi-griglia"></div></div>
       <div id="gusti" style="margin-top:8px"></div>
       <label class="lbl" for="note" style="margin-top:6px">Per chi è? <b style="color:var(--bordeaux)">*</b></label>
       <input id="note" type="text" maxlength="100" placeholder="Nome e cognome" autocomplete="off">
@@ -243,6 +251,7 @@ let S = null;
 let qta = {};
 let pin = store.get('pc_pin') || '';
 let busy = false;
+let scegliAperto = false;
 
 /* ---------- dati di prova per l'anteprima ---------- */
 const demoState = (() => {
@@ -333,6 +342,12 @@ function render(){
     S.padrini.forEach(p=>{ const o=document.createElement('option'); o.value=o.textContent=p.nome; sel.appendChild(o); });
   }
   if (cur && S.padrini.some(p=>p.nome===cur)) sel.value = cur;
+  const scelto = sel.value && !scegliAperto;
+  $('chiScelto').classList.toggle('hidden', !scelto);
+  $('chiScegli').classList.toggle('hidden', !!scelto);
+  $('chiNome').textContent = sel.value;
+  $('chiGriglia').innerHTML = S.padrini.map(p=>`<button type="button" class="${p.nome===sel.value?'on':''}" data-n="${esc(p.nome)}">${esc(p.nome)}</button>`).join('');
+  $('chiGriglia').querySelectorAll('button').forEach(b=>b.onclick=()=>{ sel.value=b.dataset.n; scegliAperto=false; sel.onchange(); });
 
   // obiettivo
   const totI = S.scorte.reduce((a,s)=>a+s.iniziali,0), totV = S.scorte.reduce((a,s)=>a+s.venduti,0);
@@ -399,6 +414,7 @@ function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 
 /* ---------- azioni ---------- */
 $('note').addEventListener('input', () => { resetConferma(); render(); });
+$('chiCambia').onclick = () => { scegliAperto = true; render(); };
 $('padrino').onchange = () => { store.set('pc_padrino', $('padrino').value); resetConferma(); render(); };
 
 let attesaConferma = false;
