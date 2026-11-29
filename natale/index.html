@@ -71,8 +71,28 @@
 
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border:0;border-radius:16px;background:var(--bordeaux);color:#fff;
     font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(139,30,45,.25);margin-top:24px;text-decoration:none}
+  .btn{text-align:center}
   .btn.wa{background:#1f9d55;box-shadow:0 4px 14px rgba(31,157,85,.25);margin-top:10px}
 
+  .invito{margin:12px auto 0;display:inline-block;background:#fff;border-radius:20px;padding:6px 14px;font-size:.9rem;font-weight:700;color:var(--bordeaux);
+    box-shadow:0 2px 8px rgba(90,30,40,.08)}
+  .prenota{background:#fff;border-radius:22px;padding:22px 18px;margin-top:26px;box-shadow:0 4px 18px rgba(90,30,40,.1);border:2px solid var(--oro-chiaro)}
+  .r{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px dashed var(--linea)}
+  .r:first-child{border-top:0}
+  .r .nm{flex:1;font-weight:700;line-height:1.2}
+  .r .nm small{display:block;font-weight:400;color:var(--grigio);font-size:.78rem}
+  .st{display:flex;align-items:center;gap:6px}
+  .st button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--linea);background:#fff;font-size:1.3rem;color:var(--bordeaux);cursor:pointer;font-family:inherit}
+  .st button.piu{background:var(--bordeaux);color:#fff;border-color:var(--bordeaux)}
+  .st button:disabled{opacity:.25}
+  .st .q{min-width:22px;text-align:center;font-weight:800;font-size:1.15rem}
+  .lbl{display:block;font-size:.85rem;color:var(--grigio);font-weight:700;margin:14px 0 6px}
+  #nome{width:100%;font:inherit;font-size:1rem;padding:13px 14px;border:1.5px solid var(--linea);border-radius:14px}
+  #nome:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 3px var(--oro-chiaro)}
+  .tot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 0;padding-top:12px;border-top:2px dashed var(--linea)}
+  .tot b{font-size:1.35rem;color:var(--bordeaux)}
+  .btn[aria-disabled="true"]{background:#c9d8ce;box-shadow:none;pointer-events:none}
+  .hidden{display:none !important}
   footer{text-align:center;color:var(--grigio);font-size:.8rem;margin-top:34px;line-height:1.6}
   footer .fs{font-family:"Dancing Script",cursive;font-size:1.6rem;color:var(--bordeaux);display:block}
   footer a{color:var(--grigio)}
@@ -91,6 +111,7 @@
     <path d="M56 1 L57.6 5.4 L62 7 L57.6 8.6 L56 13 L54.4 8.6 L50 7 L54.4 5.4Z" fill="#B8904A"/>
   </svg>
   <div><span class="tag">🎄 Natale 2026</span></div>
+  <p id="invito" class="invito hidden"></p>
   <h1>Panettoni artigianali</h1>
   <p class="motto">Un piccolo gesto, un grande assaggio,<br><span>uno splendido ricordo.</span></p>
 </header>
@@ -113,10 +134,21 @@
     <div class="icone">⛺ 🙏 ❤️</div>
   </div>
 
-  <h2>Come prenotare</h2>
+  <section id="prenota" class="prenota hidden">
+    <h2 style="margin-top:0">Prenota il tuo</h2>
+    <p class="sub2" id="prenotaSub"></p>
+    <div id="righe"></div>
+    <label class="lbl" for="nome">Il tuo nome e cognome</label>
+    <input id="nome" type="text" maxlength="60" placeholder="es. Anna Rossi" autocomplete="name">
+    <div class="tot"><span id="totPz">0 panettoni</span><b id="totEur">0 €</b></div>
+    <a class="btn wa" id="invia" href="#" target="_blank" rel="noopener" aria-disabled="true">Invia la prenotazione su WhatsApp</a>
+    <p class="nota" style="margin-top:10px">Si apre WhatsApp con il messaggio già pronto: devi solo premere invio.</p>
+  </section>
+
+  <h2 id="comeTit">Come prenotare</h2>
   <div class="passi">
     <div class="passo"><span class="n">1</span><span>Scegli gusti e quantità</span></div>
-    <div class="passo"><span class="n">2</span><span>Chiedi a un <b>padrino o una madrina</b> del Post Cresima, o a chi ti ha girato questo link</span></div>
+    <div class="passo"><span class="n">2</span><span id="passo2">Chiedi a un <b>padrino o una madrina</b> del Post Cresima, o a chi ti ha girato questo link</span></div>
     <div class="passo"><span class="n">3</span><span>Ritira il tuo panettone e paga alla consegna</span></div>
   </div>
   <p class="nota">Disponibilità limitata: <b>fino a esaurimento</b> dei panettoni</p>
@@ -130,17 +162,63 @@
 </div>
 <div id="toast"></div>
 <script>
-  const url = 'https://postcresima-sacrocuore-roseto.github.io/natale/?v=2';
+  /* ============================================================
+     PADRINI CON LINK PERSONALE
+     Link: .../natale/?p=CHIAVE   (es. ?p=alfonso)
+     tel: numero WhatsApp con prefisso internazionale, solo cifre (es. 393331234567)
+     ============================================================ */
+  const PADRINI = {
+    alfonso: { nome: 'Alfonso e Laura', saluto: 'Alfonso', tel: '393331687991' },
+  };
+  const GUSTI = [
+    { id: 'mandorlato', nome: 'Mandorlato', col: 'var(--g-mandorlato)' },
+    { id: 'pera', nome: 'Pera e cioccolato', col: 'var(--g-pera)' },
+    { id: 'bosco', nome: 'Frutti di bosco', sub: 'e cioccolato bianco', col: 'var(--g-bosco)' },
+    { id: 'cioccolati', nome: 'Ai tre cioccolati', col: 'var(--g-cioccolati)' },
+  ];
+  const PREZZO = 20;
+  const $ = id => document.getElementById(id);
+  const chiave = (new URLSearchParams(location.search).get('p') || '').toLowerCase().trim();
+  const P = PADRINI[chiave] || null;
+
+  const base = 'https://postcresima-sacrocuore-roseto.github.io/natale/';
+  const url = P ? base + '?p=' + encodeURIComponent(chiave) : base + '?v=2';
   const testo = '🎄 Panettoni artigianali del Post Cresima, 4 gusti a 20 €. Con il tuo acquisto sostieni il campo estivo dei ragazzi! ';
-  document.getElementById('wa').href = 'https://wa.me/?text=' + encodeURIComponent(testo + url);
-  const t = document.getElementById('toast');
-  document.getElementById('condividi').onclick = async () => {
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(testo + url);
+  const t = $('toast');
+  $('condividi').onclick = async () => {
     try {
       if (navigator.share) { await navigator.share({ title: 'Panettoni artigianali · Post Cresima', text: testo, url }); return; }
       await navigator.clipboard.writeText(testo + url);
       t.textContent = 'Link copiato! Incollalo dove vuoi'; t.className = 'show'; setTimeout(() => t.className = '', 2500);
     } catch (e) {}
   };
+
+  if (P) {
+    const q = {}; GUSTI.forEach(g => q[g.id] = 0);
+    $('invito').textContent = '🎁 Ti invitano ' + P.nome;
+    $('invito').classList.remove('hidden');
+    $('prenota').classList.remove('hidden');
+    $('prenotaSub').textContent = 'Scegli i gusti: la richiesta arriva direttamente a ' + P.nome;
+    $('passo2').innerHTML = 'Tocca <b>Invia la prenotazione</b>: arriva su WhatsApp a <b>' + P.nome + '</b>';
+    const pz = n => n + (n === 1 ? ' panettone' : ' panettoni');
+    const render = () => {
+      $('righe').innerHTML = GUSTI.map(g => `<div class="r"><span class="dot" style="background:${g.col}"></span>
+        <span class="nm">${g.nome}${g.sub ? `<small>${g.sub}</small>` : ''}</span>
+        <span class="st"><button type="button" data-id="${g.id}" data-d="-1" ${q[g.id] ? '' : 'disabled'} aria-label="meno">−</button>
+        <span class="q">${q[g.id]}</span><button type="button" class="piu" data-id="${g.id}" data-d="1" ${q[g.id] >= 20 ? 'disabled' : ''} aria-label="più">+</button></span></div>`).join('');
+      $('righe').querySelectorAll('button').forEach(b => b.onclick = () => { q[b.dataset.id] += Number(b.dataset.d); render(); });
+      const n = Object.values(q).reduce((a, b) => a + b, 0), nome = $('nome').value.trim();
+      $('totPz').textContent = pz(n); $('totEur').textContent = (n * PREZZO) + ' €';
+      const pronto = n > 0 && nome.length > 1;
+      $('invia').setAttribute('aria-disabled', pronto ? 'false' : 'true');
+      const elenco = GUSTI.filter(g => q[g.id]).map(g => q[g.id] + ' ' + g.nome).join(', ');
+      const msg = `Ciao ${P.saluto}! 🎄 Sono ${nome}, vorrei prenotare dei panettoni del Post Cresima: ${elenco} (${pz(n)}, ${n * PREZZO} €). Grazie!`;
+      $('invia').href = 'https://wa.me/' + P.tel + '?text=' + encodeURIComponent(msg);
+    };
+    $('nome').addEventListener('input', render);
+    render();
+  }
 </script>
 </body>
 </html>
