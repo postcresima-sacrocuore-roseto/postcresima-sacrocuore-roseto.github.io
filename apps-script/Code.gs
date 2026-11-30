@@ -219,7 +219,8 @@ function doPost(e) {
     else throw new Error('Azione non valida');
 
     SpreadsheetApp.flush();
-    try { aggiornaReport_(); } catch (x) {}
+    // Il report NON si aggiorna qui (rallentava ogni conferma): lo fa un timer ogni 15 minuti
+    // (funzione attivaReportAutomatico) oppure il menu Panettoni > Aggiorna report.
     return json_({ ok: true, stato: stato_() });
   } catch (err) {
     return json_({ ok: false, errore: err.message });
@@ -240,7 +241,7 @@ function vendi_(b) {
   if (pezzi === 0) throw new Error('Nessun panettone selezionato');
   if (pezzi > 50) throw new Error('Quantità troppo alta, controlla');
 
-  const st = stato_();
+  const st = { scorte: rimastiVeloce_() };
   GUSTI.forEach((g, i) => {
     const rim = st.scorte[i].rimasti;
     if (q[i] > rim) {
@@ -489,6 +490,34 @@ function impostazioni_() {
   return o;
 }
 
+/** Rimasti per gusto con una sola lettura (usato per controllare le scorte prima di vendere). */
+function rimastiVeloce_() {
+  const ss = SpreadsheetApp.getActive();
+  const iniz = ss.getSheetByName('Scorte').getRange(2, 2, GUSTI.length, 1).getValues();
+  const sh = ss.getSheetByName('Vendite');
+  const n = sh.getLastRow() - 1;
+  const vend = GUSTI.map(() => 0);
+  if (n > 0) {
+    sh.getRange(2, COL.GUSTO1, n, COL.STATO - COL.GUSTO1 + 1).getValues().forEach(r => {
+      if (String(r[r.length - 1]) === 'annullata') return;
+      GUSTI.forEach((g, i) => vend[i] += Number(r[i]) || 0);
+    });
+  }
+  return GUSTI.map((g, i) => ({ id: g.id, nome: g.nome, rimasti: (Number(iniz[i][0]) || 0) - vend[i] }));
+}
+
+/**
+ * Da eseguire UNA volta dall'editor: aggiorna la scheda Report da sola ogni 15 minuti.
+ * Si può rieseguire senza creare doppioni.
+ */
+function attivaReportAutomatico() {
+  ScriptApp.getProjectTriggers()
+    .filter(t => t.getHandlerFunction() === 'aggiornaReport')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('aggiornaReport').timeBased().everyMinutes(15).create();
+  aggiornaReport_();
+}
+
 function stato_() {
   const ss = SpreadsheetApp.getActive();
   const cfg = config_();
@@ -562,9 +591,12 @@ function stato_() {
   };
 }
 
+let CFG_CACHE_ = null;
 function config_() {
+  if (CFG_CACHE_) return CFG_CACHE_;
   const v = SpreadsheetApp.getActive().getSheetByName('Config').getRange('B1:B3').getValues();
-  return { pin: String(v[0][0]), prezzo: Number(v[1][0]) || PREZZO_DEFAULT, aperte: v[2][0] };
+  CFG_CACHE_ = { pin: String(v[0][0]), prezzo: Number(v[1][0]) || PREZZO_DEFAULT, aperte: v[2][0] };
+  return CFG_CACHE_;
 }
 
 function checkPin_(pin) {

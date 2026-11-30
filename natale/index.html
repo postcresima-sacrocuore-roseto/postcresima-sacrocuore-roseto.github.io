@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="Post Cresima · Sacro Cuore Roseto">
 <meta property="og:locale" content="it_IT">
 <meta property="og:title" content="🎄 Panettoni artigianali · Natale 2026">
-<meta property="og:description" content="Un piccolo gesto, un grande assaggio, uno splendido ricordo. 4 gusti a 20 € per sostenere il campo estivo dei ragazzi del Post Cresima.">
+<meta property="og:description" content="Un piccolo gesto, un grande assaggio, uno splendido ricordo. 4 gusti a € 20 per sostenere il campo estivo dei ragazzi del Post Cresima.">
 <meta property="og:url" content="https://postcresima-sacrocuore-roseto.github.io/natale/">
 <meta property="og:image" content="https://postcresima-sacrocuore-roseto.github.io/natale/anteprima-natale.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -137,23 +137,23 @@
 
   <section id="prenota" class="prenota hidden">
     <h2 style="margin-top:0">Scegli il tuo gusto</h2>
-    <p class="sub2">Tutti a 20 € · confezionati con fiocco e bigliettino</p>
+    <p class="sub2">Tutti a € 20 · confezionati con fiocco e bigliettino</p>
     <div id="righe"></div>
     <div class="spiega" id="spiega"></div>
     <label class="lbl" for="nome">Il tuo nome e cognome</label>
     <input id="nome" type="text" maxlength="60" placeholder="es. Anna Rossi" autocomplete="name">
-    <div class="tot"><span id="totPz">0 panettoni</span><b id="totEur">0 €</b></div>
+    <div class="tot"><span id="totPz">0 panettoni</span><b id="totEur">€ 0</b></div>
     <a class="btn wa" id="invia" href="#" target="_blank" rel="noopener" aria-disabled="true">Invia la prenotazione su WhatsApp</a>
   </section>
 
   <div id="generico">
   <h2>Scegli il tuo gusto</h2>
-  <p class="sub2">Tutti a 20 € · confezionati con fiocco e bigliettino</p>
+  <p class="sub2">Tutti a € 20 · confezionati con fiocco e bigliettino</p>
   <div class="gusti">
-    <div class="g"><span class="dot" style="background:var(--g-mandorlato)"></span><div><b>Mandorlato</b><small>il classico con glassa alle mandorle</small></div><span class="p">20 €</span></div>
-    <div class="g"><span class="dot" style="background:var(--g-pera)"></span><div><b>Pera e cioccolato</b><small>morbido e profumato</small></div><span class="p">20 €</span></div>
-    <div class="g"><span class="dot" style="background:var(--g-bosco)"></span><div><b>Frutti di bosco</b><small>e cioccolato bianco</small></div><span class="p">20 €</span></div>
-    <div class="g"><span class="dot" style="background:var(--g-cioccolati)"></span><div><b>Ai tre cioccolati</b><small>per i più golosi</small></div><span class="p">20 €</span></div>
+    <div class="g"><span class="dot" style="background:var(--g-mandorlato)"></span><div><b>Mandorlato</b><small>il classico con glassa alle mandorle</small></div><span class="p">€ 20</span></div>
+    <div class="g"><span class="dot" style="background:var(--g-pera)"></span><div><b>Pera e cioccolato</b><small>morbido e profumato</small></div><span class="p">€ 20</span></div>
+    <div class="g"><span class="dot" style="background:var(--g-bosco)"></span><div><b>Frutti di bosco</b><small>e cioccolato bianco</small></div><span class="p">€ 20</span></div>
+    <div class="g"><span class="dot" style="background:var(--g-cioccolati)"></span><div><b>Ai tre cioccolati</b><small>per i più golosi</small></div><span class="p">€ 20</span></div>
   </div>
 
   </div>
@@ -217,16 +217,16 @@
     const pz = n => n + (n === 1 ? ' panettone' : ' panettoni');
     const render = () => {
       $('righe').innerHTML = GUSTI.map(g => `<div class="r ${DISP && DISP[g.id] === 0 ? 'esaurito' : ''}"><span class="dot" style="background:${g.col}"></span>
-        <span class="nm">${g.nome}${g.sub ? `<small>${g.sub}</small>` : ''}<small class="pr">${PREZZO} €${DISP && DISP[g.id] !== undefined ? (DISP[g.id] > 0 ? `</small><small class="rim">🔥 ${VEND[g.id]} venduti · ${DISP[g.id]} rimasti` : `</small><small class="esa">${VEND[g.id]} venduti · Esaurito`) : ''}</small></span>
+        <span class="nm">${g.nome}${g.sub ? `<small>${g.sub}</small>` : ''}<small class="pr">€ ${PREZZO}${DISP && DISP[g.id] !== undefined ? (DISP[g.id] > 0 ? `</small><small class="rim">🔥 ${VEND[g.id]} venduti · ${DISP[g.id]} rimasti` : `</small><small class="esa">${VEND[g.id]} venduti · Esaurito`) : ''}</small></span>
         <span class="st"><button type="button" data-id="${g.id}" data-d="-1" ${q[g.id] ? '' : 'disabled'} aria-label="meno">−</button>
         <span class="q">${q[g.id]}</span><button type="button" class="piu" data-id="${g.id}" data-d="1" ${q[g.id] >= Math.min(20, DISP && DISP[g.id] !== undefined ? DISP[g.id] : 20) ? 'disabled' : ''} aria-label="più">+</button></span></div>`).join('');
       $('righe').querySelectorAll('button').forEach(b => b.onclick = () => { q[b.dataset.id] += Number(b.dataset.d); render(); });
       const n = Object.values(q).reduce((a, b) => a + b, 0), nome = $('nome').value.trim();
-      $('totPz').textContent = pz(n); $('totEur').textContent = (n * PREZZO) + ' €';
+      $('totPz').textContent = pz(n); $('totEur').textContent = '€ ' + (n * PREZZO);
       const pronto = n > 0 && nome.length > 1;
       $('invia').setAttribute('aria-disabled', pronto ? 'false' : 'true');
       const elenco = GUSTI.filter(g => q[g.id]).map(g => '• ' + q[g.id] + ' ' + g.nome).join('\n');
-      const msg = `Ciao ${P.saluto},\nsono ${nome}, vorrei prenotare dei panettoni del Post Cresima:\n\n${elenco}\n\nTot. ${pz(n)} = ${n * PREZZO} €.\nGrazie !! 🎁`;
+      const msg = `Ciao ${P.saluto},\nsono ${nome}, vorrei prenotare dei panettoni del Post Cresima:\n\n${elenco}\n\nTot. ${pz(n)} = € ${n * PREZZO}.\nGrazie !! 🎁`;
       $('invia').href = 'https://wa.me/' + P.tel + '?text=' + encodeURIComponent(msg);
     };
     $('nome').addEventListener('input', render);
