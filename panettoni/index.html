@@ -425,7 +425,7 @@ async function apiPost(body){
   const mostra = setTimeout(()=>{            // compare solo se l'attesa supera 0,3 secondi
     $('attesaTxt').textContent = frasi[0]; $('attesa').classList.add('show');
     giro = setInterval(()=>{ i = Math.min(i+1, frasi.length-1); $('attesaTxt').style.opacity=0;
-      setTimeout(()=>{ $('attesaTxt').textContent = frasi[i]; $('attesaTxt').style.opacity=1; },200); }, 1500);
+      setTimeout(()=>{ $('attesaTxt').textContent = frasi[i]; $('attesaTxt').style.opacity=1; },200); }, 2400);
   }, 300);
   try { return await apiPostRaw(body); }
   finally { clearTimeout(mostra); clearInterval(giro); $('attesa').classList.remove('show'); }
@@ -462,10 +462,12 @@ function mostraLoader(){
   if (!$('app').classList.contains('hidden')) return;
   $('pinCard').classList.add('hidden');
   const L = $('loader'); L.classList.remove('hidden','errore'); $('riprova').classList.add('hidden');
-  let i = 0; $('loadTxt').textContent = FRASI[0];
+  // ordine diverso a ogni apertura, così prima o poi si leggono tutte; "Quasi pronto…" resta l'ultima
+  const giro = FRASI.slice(0, -1).sort(()=>Math.random()-0.5).concat(FRASI[FRASI.length-1]);
+  let i = 0; $('loadTxt').textContent = giro[0];
   clearInterval(frasiT);
-  frasiT = setInterval(()=>{ i = Math.min(i+1, FRASI.length-1); $('loadTxt').style.opacity=0;
-    setTimeout(()=>{ $('loadTxt').textContent = FRASI[i]; $('loadTxt').style.opacity=1; },250); }, 1400);
+  frasiT = setInterval(()=>{ i = Math.min(i+1, giro.length-1); $('loadTxt').style.opacity=0;
+    setTimeout(()=>{ $('loadTxt').textContent = giro[i]; $('loadTxt').style.opacity=1; },250); }, 2400);
 }
 function nascondiLoader(){ clearInterval(frasiT); $('loader').classList.add('hidden'); }
 function erroreLoader(){
