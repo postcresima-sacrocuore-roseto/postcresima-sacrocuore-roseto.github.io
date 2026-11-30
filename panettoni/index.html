@@ -178,6 +178,7 @@
   .mie-conta span b{display:block;font-size:1.25rem;color:var(--bordeaux)}
   .mie-conta span.ok b{color:var(--verde)}
   .vend .az{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+  .vend button.prelb{color:#8a6420;border-color:#ecdcb8;background:#fff}
   .vend button.cons{color:var(--verde);border-color:#cfe6d6;background:#fff}
   .vend.consegnata{background:#eaf6ee;border-radius:14px;padding:12px;margin:6px 0;border-top:0}
   .vend.consegnata + .vend{border-top:0}
@@ -314,7 +315,7 @@
     <!-- GESTISCI PRENOTAZIONI -->
     <section class="card" id="gestisci">
       <h2 id="mieTit">Gestisci le tue prenotazioni</h2>
-      <p class="vuoto" style="margin:-6px 0 8px;font-size:.82rem">Tocca <b>✓ Consegnata</b> quando lo consegni. Se qualcuno disdice, tocca <b>Elimina</b>: il panettone torna disponibile.</p>
+      <p class="vuoto" style="margin:-6px 0 8px;font-size:.82rem">Tocca <b>📦 Prelevato</b> quando lo ritiri e <b>✓ Consegnata</b> quando lo consegni. Se qualcuno disdice, tocca <b>Elimina</b>: il panettone torna disponibile.</p>
       <div id="mieConta" class="mie-conta hidden"></div>
       <div id="prelievo" class="prelievo hidden"></div>
       <div id="mie"><p class="vuoto">Scegli il tuo nome in alto per vedere le tue prenotazioni.</p></div>
@@ -417,10 +418,10 @@ async function apiPost(body){
       const v = demoState.vendite.find(x=>x.id===body.id); if (v){ v.annullata = true; v.annullataIl = new Date().toISOString(); }
     }
     else if (body.azione==='preleva'){
-      demoState.vendite.forEach(v=>{ if (body.ids.includes(v.id)){ v.prelevata = true; v.prelevataIl = new Date().toISOString(); } });
+      demoState.vendite.forEach(v=>{ if (body.ids.includes(v.id)){ v.prelevata = !body.togli; v.prelevataIl = body.togli ? '' : new Date().toISOString(); } });
     }
     else if (body.azione==='consegna'){
-      const v = demoState.vendite.find(x=>x.id===body.id); if (v){ v.consegnata = !body.togli; v.consegnataIl = body.togli ? '' : new Date().toISOString(); }
+      const v = demoState.vendite.find(x=>x.id===body.id); if (v){ v.consegnata = !body.togli; v.consegnataIl = body.togli ? '' : new Date().toISOString(); if (!body.togli) v.prelevata = true; }
     }
     return {ok:true, stato:demoCompute()};
   }
@@ -554,7 +555,7 @@ function render(){
     P.className = 'prelievo';
     P.innerHTML = `<h3>📦 Da prelevare <small>${pz(totPrel)}</small></h3>`
       + S.gusti.map((g,i)=>totG[i]?`<div class="pg">${dot(g.id)}${g.nome}<b>${totG[i]}</b></div>`:'').join('')
-      + `<button type="button" id="btnPrel">✓ Prelevati</button>`;
+      + `<button type="button" id="btnPrel">✓ Prelevati tutti</button>`;
     $('btnPrel').onclick = () => preleva($('btnPrel'), daPrel.map(v=>v.id), totPrel);
   } else if (!P.classList.contains('hidden')){
     P.className = 'prelievo fatto'; P.innerHTML = '📦 Tutto prelevato, niente da ritirare';
@@ -566,7 +567,8 @@ function render(){
     let info = fmt(v.data), az = '';
     if (v.annullata) info += ' · eliminata';
     else if (v.consegnata){ info = `<span class="okc">Consegnata il ${fmt(v.consegnataIl)}</span>`; az = `<button class="link" data-a="togli" data-id="${v.id}">annulla consegna</button>`; }
-    else az = `<button class="cons" data-a="consegna" data-id="${v.id}">✓ Consegnata</button><button data-a="elimina" data-id="${v.id}">Elimina</button>`;
+    else az = (v.prelevata ? `<button class="link" data-a="nopreleva" data-id="${v.id}">annulla prelievo</button>` : `<button class="prelb" data-a="preleva" data-id="${v.id}">📦 Prelevato</button>`)
+      + `<button class="cons" data-a="consegna" data-id="${v.id}">✓ Consegnata</button><button data-a="elimina" data-id="${v.id}">Elimina</button>`;
     const prelTag = (!v.annullata && !v.consegnata && v.prelevata) ? '<span class="chip prel">📦 prelevato</span>' : '';
     return `<div class="vend ${v.annullata?'ann':''} ${v.consegnata&&!v.annullata?'consegnata':''}"><div><div class="d">${info}</div>
       ${v.note?`<div class="cl">${esc(v.note)}</div>`:''}<div class="it">${items}${prelTag}</div></div>
@@ -575,7 +577,9 @@ function render(){
   $('mie').innerHTML = (daCons.length ? daCons.map(riga).join('') : '<p class="vuoto" style="padding:8px 0">Tutto consegnato! 🎉</p>')
     + (cons.length ? '<div class="sep-cons">Consegnate</div>' + cons.map(riga).join('') : '')
     + (elim.length ? '<div class="sep-cons" style="color:var(--grigio)">Eliminate</div>' + elim.map(riga).join('') : '');
-  $('mie').querySelectorAll('button').forEach(b=>b.onclick=()=> b.dataset.a==='elimina' ? annulla(b) : consegna(b, b.dataset.a==='togli'));
+  $('mie').querySelectorAll('button').forEach(b=>b.onclick=()=> b.dataset.a==='elimina' ? annulla(b)
+    : b.dataset.a==='preleva' ? prelevaUno(b, false) : b.dataset.a==='nopreleva' ? prelevaUno(b, true)
+    : consegna(b, b.dataset.a==='togli'));
 }
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -617,8 +621,18 @@ async function annulla(b){
   render();
 }
 
+async function prelevaUno(b, togli){
+  b.disabled = true; const t = b.textContent; b.textContent = '…';
+  try{
+    const res = await apiPost({azione:'preleva', ids:[b.dataset.id], padrino:$('padrino').value, togli});
+    if (!res.ok){ toast(res.errore, true); b.disabled=false; b.textContent=t; return; }
+    S = res.stato; toast(togli ? 'Prelievo annullato' : 'Segnato come prelevato 📦');
+  }catch(e){ toast('Connessione non riuscita, riprova', true); }
+  render();
+}
+
 async function preleva(b, ids, n){
-  if (!b.classList.contains('conf')){ b.classList.add('conf'); b.textContent = `Confermi di aver ritirato ${pz(n)}?`; setTimeout(()=>{ if(b.isConnected){ b.classList.remove('conf'); b.textContent='✓ Prelevati'; } },4000); return; }
+  if (!b.classList.contains('conf')){ b.classList.add('conf'); b.textContent = `Confermi di aver ritirato ${pz(n)}?`; setTimeout(()=>{ if(b.isConnected){ b.classList.remove('conf'); b.textContent='✓ Prelevati tutti'; } },4000); return; }
   b.disabled = true; b.textContent = 'Salvataggio…';
   try{
     const res = await apiPost({azione:'preleva', ids, padrino:$('padrino').value});

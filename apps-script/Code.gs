@@ -215,6 +215,7 @@ function doPost(e) {
     else if (body.azione === 'annulla') annulla_(body);
     else if (body.azione === 'consegna') consegna_(body);
     else if (body.azione === 'preleva') preleva_(body);
+    else if (body.azione === 'segna') segna_(body);
     else throw new Error('Azione non valida');
 
     SpreadsheetApp.flush();
@@ -294,6 +295,8 @@ function consegna_(b) {
         riga.setBackground(null);
       } else {
         sh.getRange(r, COL.CONSEGNATA_IL).setValue(new Date()).setNumberFormat('dd/MM/yyyy HH:mm');
+        // consegnata implica prelevata
+        if (!sh.getRange(r, COL.PRELEVATA_IL).getValue()) sh.getRange(r, COL.PRELEVATA_IL).setValue(new Date()).setNumberFormat('dd/MM/yyyy HH:mm');
         riga.setBackground('#e3f2e7');
       }
       return;
@@ -395,11 +398,17 @@ function preleva_(b) {
   dati.forEach((r, i) => {
     if (ids.indexOf(String(r[COL.ID - 1])) < 0) return;
     if (r[COL.PADRINO - 1] !== b.padrino) return;
-    if (String(r[COL.STATO - 1]) === 'annullata' || r[COL.PRELEVATA_IL - 1]) return;
-    sh.getRange(i + 2, COL.PRELEVATA_IL).setValue(ora).setNumberFormat('dd/MM/yyyy HH:mm');
+    if (String(r[COL.STATO - 1]) === 'annullata') return;
+    if (b.togli) {
+      if (!r[COL.PRELEVATA_IL - 1] || r[COL.CONSEGNATA_IL - 1]) return;
+      sh.getRange(i + 2, COL.PRELEVATA_IL).clearContent();
+    } else {
+      if (r[COL.PRELEVATA_IL - 1]) return;
+      sh.getRange(i + 2, COL.PRELEVATA_IL).setValue(ora).setNumberFormat('dd/MM/yyyy HH:mm');
+    }
     fatti++;
   });
-  if (!fatti) throw new Error('Niente da prelevare');
+  if (!fatti) throw new Error(b.togli ? 'Niente da annullare' : 'Niente da prelevare');
 }
 
 /** Dati pubblici: solo scorte e totali. */
@@ -413,6 +422,71 @@ function pubblico_() {
     rimasti: totale - prenotati,
     scorte: st.scorte.map(x => ({ id: x.id, nome: x.nome, iniziali: x.iniziali, rimasti: Math.max(0, x.rimasti) })),
   };
+}
+
+/* ---------------------------------------------------------------- */
+/* ESTENSIONI GENERICHE (per non dover ritoccare lo script)          */
+/* ---------------------------------------------------------------- */
+
+/** Colonne gestite dallo script: non modificabili con "segna". */
+const CAMPI_PROTETTI = ['ID', 'Data e ora', 'Padrino', 'Pezzi', 'Importo €', 'Cliente', 'Stato',
+  'Annullata il', 'Consegnata il', 'Prelevata il'].concat(GUSTI.map(g => g.nome));
+
+/** Colonne aggiunte dopo la N (dalla O in poi), restituite alla pagina così come sono. */
+function campiExtra_(head, r) {
+  const o = {};
+  for (let c = COL.PRELEVATA_IL; c < head.length; c++) {
+    const h = head[c]; if (!h) continue;
+    const v = r[c];
+    o[h] = v instanceof Date ? v.toISOString() : v;
+  }
+  return o;
+}
+
+/**
+ * Azione generica: scrive (o cancella) un valore in una colonna "extra" del foglio Vendite,
+ * solo sulle prenotazioni della propria coppia. Se la colonna non esiste viene creata.
+ * body: { ids: [...], campo: 'Nome colonna', valore?: testo, togli?: true }
+ * Senza valore scrive data e ora attuali.
+ */
+function segna_(b) {
+  const campo = String(b.campo || '').trim();
+  if (!/^[\wÀ-ÿ' .-]{2,30}$/.test(campo)) throw new Error('Campo non valido');
+  if (CAMPI_PROTETTI.indexOf(campo) >= 0) throw new Error('Campo non modificabile');
+  const ids = (b.ids || (b.id ? [b.id] : [])).map(String);
+  if (!ids.length) throw new Error('Nessuna prenotazione indicata');
+
+  const sh = SpreadsheetApp.getActive().getSheetByName('Vendite');
+  const n = sh.getLastRow() - 1;
+  if (n < 1) throw new Error('Prenotazioni non trovate');
+  const nc = Math.max(COL.PRELEVATA_IL, sh.getLastColumn());
+  const head = sh.getRange(1, 1, 1, nc).getValues()[0].map(String);
+  let c = head.indexOf(campo) + 1;
+  if (!c) {
+    c = nc + 1;
+    sh.getRange(1, c).setValue(campo).setFontWeight('bold').setBackground('#8B1E2D').setFontColor('#ffffff');
+  }
+  const dati = sh.getRange(2, 1, n, COL.STATO).getValues();
+  let fatti = 0;
+  dati.forEach((r, i) => {
+    if (ids.indexOf(String(r[COL.ID - 1])) < 0 || r[COL.PADRINO - 1] !== b.padrino) return;
+    if (String(r[COL.STATO - 1]) === 'annullata') return;
+    const cell = sh.getRange(i + 2, c);
+    if (b.togli) cell.clearContent();
+    else if (b.valore !== undefined && b.valore !== null) cell.setValue(String(b.valore).slice(0, 200));
+    else cell.setValue(new Date()).setNumberFormat('dd/MM/yyyy HH:mm');
+    fatti++;
+  });
+  if (!fatti) throw new Error('Niente da aggiornare');
+}
+
+/** Impostazioni libere dal foglio Config, dalla riga 4 in giù (colonna A = nome, B = valore). */
+function impostazioni_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName('Config');
+  const n = sh.getLastRow() - 3;
+  const o = {};
+  if (n > 0) sh.getRange(4, 1, n, 2).getValues().forEach(r => { if (r[0]) o[String(r[0]).trim()] = r[1]; });
+  return o;
 }
 
 function stato_() {
@@ -438,7 +512,9 @@ function stato_() {
   const sh = ss.getSheetByName('Vendite');
   const n = sh.getLastRow() - 1;
   if (n > 0) {
-    const rows = sh.getRange(2, 1, n, COL.PRELEVATA_IL).getValues();
+    const nc = Math.max(COL.PRELEVATA_IL, sh.getLastColumn());
+    const head = sh.getRange(1, 1, 1, nc).getValues()[0].map(String);
+    const rows = sh.getRange(2, 1, n, nc).getValues();
     rows.forEach(r => {
       const annullata = String(r[COL.STATO - 1]) === 'annullata';
       const pzRiga = GUSTI.reduce((a, g, i) => a + (Number(r[COL.GUSTO1 - 1 + i]) || 0), 0);
@@ -461,6 +537,7 @@ function stato_() {
         consegnata: r[COL.CONSEGNATA_IL - 1] instanceof Date,
         consegnataIl: r[COL.CONSEGNATA_IL - 1] instanceof Date ? r[COL.CONSEGNATA_IL - 1].toISOString() : '',
         prelevata: r[COL.PRELEVATA_IL - 1] instanceof Date,
+        campi: campiExtra_(head, r),
       });
     });
   }
@@ -479,7 +556,8 @@ function stato_() {
       return { id: g.id, nome: g.nome, iniziali: iniz, venduti: venduti[i], rimasti: iniz - venduti[i] };
     }),
     padrini: PADRINI.map(p => ({ nome: p, pezzi: perPadrino[p] || 0, bonifico: !!bon[p] })),
-    vendite: vendite.slice(-150).reverse(),
+    vendite: vendite.slice(-400).reverse(),
+    impostazioni: impostazioni_(),
     aggiornato: new Date().toISOString(),
   };
 }
