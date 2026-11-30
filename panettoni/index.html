@@ -315,7 +315,7 @@
     <!-- GESTISCI PRENOTAZIONI -->
     <section class="card" id="gestisci">
       <h2 id="mieTit">Gestisci le tue prenotazioni</h2>
-      <p class="vuoto" style="margin:-6px 0 8px;font-size:.82rem">Tocca <b>📦 Prelevato</b> quando lo ritiri e <b>✓ Consegnata</b> quando lo consegni. Se qualcuno disdice, tocca <b>Elimina</b>: il panettone torna disponibile.</p>
+      <p class="vuoto" style="margin:-6px 0 8px;font-size:.82rem">Tocca <b>📦 Prelevato</b> quando lo ritiri e <b>✓ Consegnato</b> quando lo consegni. Se qualcuno disdice, tocca <b>Elimina</b>: il panettone torna disponibile.</p>
       <div id="mieConta" class="mie-conta hidden"></div>
       <div id="prelievo" class="prelievo hidden"></div>
       <div id="mie"><p class="vuoto">Scegli il tuo nome in alto per vedere le tue prenotazioni.</p></div>
@@ -566,16 +566,16 @@ function render(){
     const items = v.quantita.map((x,i)=>x?`<span class="chip">${dot(S.gusti[i].id)}${S.gusti[i].nome} ×${x}</span>`:'').join('');
     let info = fmt(v.data), az = '';
     if (v.annullata) info += ' · eliminata';
-    else if (v.consegnata){ info = `<span class="okc">Consegnata il ${fmt(v.consegnataIl)}</span>`; az = `<button class="link" data-a="togli" data-id="${v.id}">annulla consegna</button>`; }
+    else if (v.consegnata){ info = `<span class="okc">Consegnato il ${fmt(v.consegnataIl)}</span>`; az = `<button class="link" data-a="togli" data-id="${v.id}">annulla consegna</button>`; }
     else az = (v.prelevata ? `<button class="link" data-a="nopreleva" data-id="${v.id}">annulla prelievo</button>` : `<button class="prelb" data-a="preleva" data-id="${v.id}">📦 Prelevato</button>`)
-      + `<button class="cons" data-a="consegna" data-id="${v.id}">✓ Consegnata</button><button data-a="elimina" data-id="${v.id}">Elimina</button>`;
+      + `<button class="cons" data-a="consegna" data-id="${v.id}">✓ Consegnato</button><button data-a="elimina" data-id="${v.id}">Elimina</button>`;
     const prelTag = (!v.annullata && !v.consegnata && v.prelevata) ? '<span class="chip prel">📦 prelevato</span>' : '';
     return `<div class="vend ${v.annullata?'ann':''} ${v.consegnata&&!v.annullata?'consegnata':''}"><div><div class="d">${info}</div>
       ${v.note?`<div class="cl">${esc(v.note)}</div>`:''}<div class="it">${items}${prelTag}</div></div>
       ${az?`<div class="az">${az}</div>`:''}</div>`;
   };
   $('mie').innerHTML = (daCons.length ? daCons.map(riga).join('') : '<p class="vuoto" style="padding:8px 0">Tutto consegnato! 🎉</p>')
-    + (cons.length ? '<div class="sep-cons">Consegnate</div>' + cons.map(riga).join('') : '')
+    + (cons.length ? '<div class="sep-cons">Consegnati</div>' + cons.map(riga).join('') : '')
     + (elim.length ? '<div class="sep-cons" style="color:var(--grigio)">Eliminate</div>' + elim.map(riga).join('') : '');
   $('mie').querySelectorAll('button').forEach(b=>b.onclick=()=> b.dataset.a==='elimina' ? annulla(b)
     : b.dataset.a==='preleva' ? prelevaUno(b, false) : b.dataset.a==='nopreleva' ? prelevaUno(b, true)
@@ -646,7 +646,7 @@ async function consegna(b, togli){
   try{
     const res = await apiPost({azione:'consegna', id:b.dataset.id, padrino:$('padrino').value, togli});
     if (!res.ok){ toast(res.errore, true); b.disabled=false; b.textContent=t; return; }
-    S = res.stato; toast(togli ? 'Consegna annullata' : 'Segnata come consegnata ✓');
+    S = res.stato; toast(togli ? 'Consegna annullata' : 'Segnato come consegnato ✓');
   }catch(e){ toast('Connessione non riuscita, riprova', true); }
   render();
 }
